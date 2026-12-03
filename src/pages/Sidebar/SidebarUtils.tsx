@@ -210,6 +210,11 @@ export const AdminSideBarMenuItems: SideBarMenuItemType[] = [
         icon: <CheckCircleIcon />,
       },
       {
+        name: "Vendors Overview",
+        path: "/admin/members/overview",
+        icon: <TrendingUpIcon />,
+      },
+      {
         name: "Inactive Vendors",
         path: "/admin/members/inactive",
         icon: <PersonIcon />,

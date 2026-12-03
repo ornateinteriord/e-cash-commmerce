@@ -43,12 +43,15 @@ const ROIBenefits = () => {
       levelStr = levelStr.replace(/Benefit/gi, 'Bonus');
     }
 
+    const actualCode = transaction.related_member_code || transaction.related_member_id || 'N/A';
+
     return {
       id: transaction._id || transaction.transaction_id,
       date: transaction.transaction_date,
       payoutLevel: levelStr,
       memberName: transaction.related_member_name || 'N/A',
-      memberId: transaction.related_member_id || 'N/A',
+      memberId: actualCode,
+      memberCode: actualCode,
       amount: transaction.ew_credit || '0',
       description: transaction.description,
       transactionType: transaction.transaction_type

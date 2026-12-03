@@ -111,13 +111,11 @@ export const formatVendorDescription = (desc: any): string => {
  * Replaces raw 10-digit mobile numbers with 6-digit codes.
  */
 export const formatVendorCode = (id: any, code?: any): string => {
-  if (code && String(code).trim() && !/^[6-9]\d{9}$/.test(String(code).trim())) {
+  if (code && String(code).trim()) {
     return String(code).trim();
   }
   const idStr = String(id || '').trim();
   if (!idStr || idStr === '-' || idStr === 'N/A') return 'N/A';
-  if (idStr === '9004478100') return '564080';
-  if (idStr === '9740406962') return '566962';
   return idStr;
 };
 
@@ -287,7 +285,7 @@ export const getLevelBenifitsColumns = () => [
   },
   {
     name: "Vendor Name (Code)",
-    selector: (row: any) => `${row.memberName || "N/A"} (${formatVendorCode(row.memberId, row.memberCode)})`,
+    selector: (row: any) => `${row.memberName || "N/A"} (${row.memberCode || row.memberId || "N/A"})`,
     sortable: true,
   },
   {

@@ -56,6 +56,7 @@ const Terms = lazy(() => import("./pages/Terms/Terms"));
 const RefundPolicy = lazy(() => import("./pages/RefundPolicy/RefundPolicy"));
 
 // admin pages
+const VendorOverview = lazy(() => import("./pages/Admin-Pages/Members/VendorOverview"));
 const UpdatePassword = lazy(() => import("./pages/Admin-Pages/admin-panel/UpdatePassword"));
 const AdminDashboard = lazy(
   () => import("./pages/Admin-Pages/AdminDashboard/Dashboard")
@@ -429,6 +430,7 @@ const RoutesProvider = ({
                 element={<PendingMembers />}
               />
               <Route path="/admin/members/active" element={<ActiveMembers />} />
+              <Route path="/admin/members/overview" element={<VendorOverview />} />
               <Route
                 path="/admin/members/inactive"
                 element={<InActiveMembers />}
