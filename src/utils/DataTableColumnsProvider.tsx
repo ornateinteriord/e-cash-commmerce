@@ -1363,19 +1363,25 @@ export const getRequestColumns = (approveTrasaction: (id: any) => void) => [
   {
     name: "Net Payable",
     selector: (row: any) => {
-      const net = parseFloat(row.net_amount) || 0;
-      if (net > 0) return `₹${net.toFixed(2)}`;
+      // 5% deduction temporarily disabled: show full requested amount on pending withdrawals
+      // const net = parseFloat(row.net_amount) || 0;
+      // if (net > 0) return `₹${net.toFixed(2)}`;
       const amount = parseFloat(row.vw_debit) || parseFloat(row.ew_debit) || parseFloat(row.gross_amount) || 0;
-      const deduction = parseFloat(row.deduction) || (amount * 0.05);
+      // const deduction = parseFloat(row.deduction) || (amount * 0.05);
+      // const deduction = parseFloat(row.deduction) || 0; // 5% fallback deduction temporarily disabled
+      const deduction = 0;
       return `₹${Math.max(0, amount - deduction).toFixed(2)}`;
     },
     sortable: true,
   },
   {
-    name: "Deduction (5%)",
-    selector: (row: any) => {
-      const amount = parseFloat(row.vw_debit) || parseFloat(row.ew_debit) || parseFloat(row.gross_amount) || 0;
-      const deduction = parseFloat(row.deduction) || (amount * 0.05);
+    // name: "Deduction (5%)",
+    name: "Deduction",
+    selector: (_row: any) => {
+      // const amount = parseFloat(_row.vw_debit) || parseFloat(_row.ew_debit) || parseFloat(_row.gross_amount) || 0;
+      // const deduction = parseFloat(_row.deduction) || (amount * 0.05);
+      // const deduction = parseFloat(_row.deduction) || 0; // 5% fallback deduction temporarily disabled
+      const deduction = 0;
       return `₹${deduction.toFixed(2)}`;
     },
     sortable: true,
@@ -1452,7 +1458,8 @@ export const getProccessedColumns = () => [
       const net = parseFloat(row.net_amount) || 0;
       if (net > 0) return `₹${net.toFixed(2)}`;
       const amount = parseFloat(row.vw_debit) || parseFloat(row.ew_debit) || parseFloat(row.gross_amount) || 0;
-      const deduction = parseFloat(row.deduction) || (amount * 0.05);
+      // const deduction = parseFloat(row.deduction) || (amount * 0.05);
+      const deduction = parseFloat(row.deduction) || 0; // 5% fallback deduction temporarily disabled
       return `₹${Math.max(0, amount - deduction).toFixed(2)}`;
     },
     sortable: true,
@@ -1460,8 +1467,9 @@ export const getProccessedColumns = () => [
   {
     name: "Deducted",
     selector: (row: any) => {
-      const amount = parseFloat(row.vw_debit) || parseFloat(row.ew_debit) || parseFloat(row.gross_amount) || 0;
-      const deduction = parseFloat(row.deduction) || (amount * 0.05);
+      // const amount = parseFloat(row.vw_debit) || parseFloat(row.ew_debit) || parseFloat(row.gross_amount) || 0;
+      // const deduction = parseFloat(row.deduction) || (amount * 0.05);
+      const deduction = parseFloat(row.deduction) || 0; // 5% fallback deduction temporarily disabled
       return `₹${deduction.toFixed(2)}`;
     },
     sortable: true,
@@ -2049,15 +2057,21 @@ export const getWithdrawPendingColumns = (onRepay: (transaction: any) => void) =
   },
   {
     name: 'Paid Amount',
-    selector: (row: any) => row.ew_debit || '-',
+    selector: (row: any) => row.ew_debit || row.vw_debit || '-',
     sortable: true,
-    cell: (row: any) => row.ew_debit ? `${Number(row.net_amount).toFixed(2)}` : '-',
+    // cell: (row: any) => row.ew_debit ? `${Number(row.net_amount).toFixed(2)}` : '-',
+    cell: (row: any) => {
+      const gross = parseFloat(row.gross_amount) || parseFloat(row.vw_debit) || parseFloat(row.ew_debit) || 0;
+      return gross > 0 ? `${gross.toFixed(2)}` : '-';
+    },
   },
   {
     name: 'Deducted',
-    selector: (row: any) => row.deduction || 0,
+    // selector: (row: any) => row.deduction || 0,
+    selector: (_row: any) => 0,
     sortable: true,
-    cell: (row: any) => `${Number(row.deduction || 0).toFixed(2)}`,
+    // cell: (row: any) => `${Number(row.deduction || 0).toFixed(2)}`,
+    cell: (_row: any) => '0.00',
   },
   {
     name: 'Status',

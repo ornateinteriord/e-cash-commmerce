@@ -17,7 +17,7 @@ const Wallet = () => {
   const isMobile = useMediaQuery("(max-width:600px)");
   const [amount, setAmount] = useState("");
   const [searchQuery, setSearchQuery] = useState("");
-  const [tds, setTds] = useState(0); const [netAmount, setNetAmount] = useState(0);
+  /* const [tds, setTds] = useState(0); */ const [netAmount, setNetAmount] = useState(0);
   const [optimisticBalance, setOptimisticBalance] = useState<number | null>(null);
   const [isWithdrawalAllowed, setIsWithdrawalAllowed] = useState<boolean>(true);
   // const [ setLoanStatusMessage] = useState<string>("");
@@ -85,13 +85,15 @@ const Wallet = () => {
 
     if (value && value !== "0") {
       const withdrawalAmount = parseFloat(value);
-      const deductionAmount = withdrawalAmount * 0.05; // 5% deduction
-      const calculatedNetAmount = withdrawalAmount - deductionAmount;
+      // const deductionAmount = withdrawalAmount * 0.05; // 5% deduction
+      // const calculatedNetAmount = withdrawalAmount - deductionAmount;
+      // const deductionAmount = 0; // 5% deduction temporarily disabled
+      const calculatedNetAmount = withdrawalAmount;
 
-      setTds(deductionAmount);
+      // setTds(deductionAmount);
       setNetAmount(calculatedNetAmount);
     } else {
-      setTds(0);
+      // setTds(0);
       setNetAmount(0);
     }
   };
@@ -133,7 +135,7 @@ const Wallet = () => {
       {
         onSuccess: () => {
           setAmount("");
-          setTds(0);
+          // setTds(0);
           setNetAmount(0);
           setOtp("");
           setStep(1);
@@ -163,7 +165,7 @@ const Wallet = () => {
       {
         onSuccess: () => {
           setAmount("");
-          setTds(0);
+          // setTds(0);
           setNetAmount(0);
           setOtp("");
           setStep(1);
@@ -345,6 +347,7 @@ const Wallet = () => {
               />
               */}
 
+              {/* 5% deduction temporarily disabled
               <TextField
                 label="Deduction (5%)"
                 value={`${tds.toFixed(2)}`}
@@ -363,6 +366,7 @@ const Wallet = () => {
                   "& .MuiInputLabel-root.Mui-focused": { color: "#FE8001" },
                 }}
               />
+              */}
 
               <TextField
                 label="Net Amount Received"
@@ -403,7 +407,7 @@ const Wallet = () => {
                   </Typography>
                   <Box sx={{ display: "flex", gap: 4, flexDirection: isMobile ? "column" : "row" }}>
                     <Box>
-                      <Typography variant="body2">• 5% Deduction applied</Typography>
+                      {/* <Typography variant="body2">• 5% Deduction applied</Typography> */}
                       <Typography variant="body2">• Maximum withdrawal: 2x of total invest amount (₹{maxWithdrawalLimit.toFixed(2)})</Typography>
                       <Typography variant="body2">• One withdrawal per day allowed</Typography>
                     </Box>

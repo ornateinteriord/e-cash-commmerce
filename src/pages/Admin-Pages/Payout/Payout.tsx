@@ -1,15 +1,19 @@
-import { Box, Card, CardContent, Tab, Tabs, TextField, Typography, Chip, Stack } from '@mui/material';
+import { Box, Button, Card, CardContent, Paper, Tab, Tabs, TextField, Typography, Chip, Stack, useMediaQuery, useTheme } from '@mui/material';
 import { useState, useMemo } from 'react';
 import { useLocation } from 'react-router-dom';
 import "./Payout.scss";
 import DataTable from "react-data-table-component";
 import { DASHBOARD_CUTSOM_STYLE, getProccessedColumns, getRequestColumns } from '../../../utils/DataTableColumnsProvider';
 import { useApproveWithdrawal, useGetApprovedWithdrawals, useGetPendingWithdrawals } from '../../../api/Memeber';
+import { useGetCombinedPayouts, useProcessCombinedPayout } from '../../../api/Admin';
+import { getFormattedDate } from '../../../utils/common';
+// import CombinedPayoutDialog from './CombinedPayoutDialog';
 import AccountBalanceWalletIcon from '@mui/icons-material/AccountBalanceWallet';
 import StorefrontIcon from '@mui/icons-material/Storefront';
 import Inventory2Icon from '@mui/icons-material/Inventory2';
 import AppsIcon from '@mui/icons-material/Apps';
 import MonetizationOnIcon from '@mui/icons-material/MonetizationOn';
+import CallSplitIcon from '@mui/icons-material/CallSplit';
 
 export type WalletFilterType = 'ALL' | 'MAIN' | 'VENDOR' | 'EARNING' | 'PRODUCT_LEVEL';
 
@@ -67,6 +71,7 @@ const isMainWalletWithdrawal = (tx: any): boolean => {
 const Payout = () => {
   const location = useLocation();
   const [value, setValue] = useState(0);
+  // const [combinedDialogOpen, setCombinedDialogOpen] = useState(false);
 
   // Initialize wallet filter from query params if passed (e.g., ?wallet=VENDOR)
   const initialWalletFilter: WalletFilterType = useMemo(() => {
@@ -86,8 +91,8 @@ const Payout = () => {
   };
 
   return (
-    <Box sx={{ p: { xs: 2, md: 3 }, pt: { xs: 9, sm: 10, md: 11 }, bgcolor: '#FFFFFF', minHeight: '100vh' }}>
-      <Box sx={{ mb: 3 }}>
+    <Box sx={{ p: { xs: 2, md: 3 }, pt: { xs: 5, sm: 10, md: 10 }, bgcolor: '#FFFFFF', minHeight: '100vh' }}>
+      <Box sx={{ mb: 3, display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: 1.5 }}>
         <Typography
           variant="h4"
           sx={{
@@ -99,7 +104,33 @@ const Payout = () => {
         >
           Withdrawal Requests & Payouts
         </Typography>
+        {/* Temporarily hidden until requested
+        <Button
+          variant="contained"
+          startIcon={<CallSplitIcon />}
+          onClick={() => setCombinedDialogOpen(true)}
+          sx={{
+            bgcolor: '#0a2558',
+            fontWeight: 700,
+            textTransform: 'none',
+            borderRadius: '10px',
+            px: 2.2,
+            py: 1,
+            width: { xs: '100%', sm: 'auto' },
+            '&:hover': { bgcolor: '#1e3a8a' },
+          }}
+        >
+          Combined Multi-Wallet Payout
+        </Button>
+        */}
       </Box>
+
+      {/*
+      <CombinedPayoutDialog
+        open={combinedDialogOpen}
+        onClose={() => setCombinedDialogOpen(false)}
+      />
+      */}
 
       <Card sx={{ bgcolor: '#FFFFFF', borderRadius: '20px', border: '1.5px solid #E2E8F0', boxShadow: '0 4px 20px rgba(0, 0, 0, 0.05)' }}>
         <CardContent sx={{ p: { xs: 2, md: 3 } }}>
@@ -129,6 +160,7 @@ const Payout = () => {
             >
               <Tab label="Pending Withdrawal Requests" />
               <Tab label="Processed Withdrawals" />
+              <Tab label="Combined Multi-Wallet Payouts" />
             </Tabs>
             <Box className="tab-content">
               {value === 0 ? (
@@ -137,12 +169,14 @@ const Payout = () => {
                   walletFilter={walletFilter}
                   setWalletFilter={setWalletFilter}
                 />
-              ) : (
+              ) : value === 1 ? (
                 <Proccessed
                   tabTitle="Processed Withdrawals"
                   walletFilter={walletFilter}
                   setWalletFilter={setWalletFilter}
                 />
+              ) : (
+                <CombinedPayoutsTab />
               )}
             </Box>
           </Box>
@@ -473,5 +507,221 @@ export const Proccessed = ({
       setWalletFilter={setWalletFilter}
       walletCounts={walletCounts}
     />
+  );
+};
+
+const CombinedPayoutsTab = () => {
+  const theme = useTheme();
+  const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
+  const [search, setSearch] = useState('');
+  const { data: batches = [], isLoading } = useGetCombinedPayouts('All');
+  const processBatch = useProcessCombinedPayout();
+
+  const filteredBatches = useMemo(() => {
+    const q = search.toLowerCase().trim();
+    if (!q) return batches;
+    return batches.filter((b: any) =>
+      [b.batch_payout_id, b.member_id, b.member_code, b.member_name, b.status]
+        .some((v) => String(v || '').toLowerCase().includes(q))
+    );
+  }, [batches, search]);
+
+  const columns = [
+    {
+      name: 'Date',
+      selector: (row: any) => getFormattedDate(row.createdAt),
+      sortable: true,
+      minWidth: '120px',
+    },
+    {
+      name: 'Batch ID',
+      selector: (row: any) => row.batch_payout_id,
+      minWidth: '175px',
+      cell: (row: any) => (
+        <Typography variant="caption" sx={{ fontFamily: 'monospace', fontWeight: 700, color: '#0f172a' }}>
+          {row.batch_payout_id}
+        </Typography>
+      ),
+    },
+    {
+      name: 'Vendor',
+      selector: (row: any) => `${row.member_name || ''} (${row.member_code || row.member_id})`,
+      minWidth: '180px',
+      wrap: true,
+    },
+    {
+      name: 'Merged Wallets & Split Shares',
+      minWidth: '280px',
+      wrap: true,
+      cell: (row: any) => (
+        <Stack direction="row" flexWrap="wrap" gap={0.6} sx={{ py: 0.6 }}>
+          {(row.wallet_allocations || []).map((alloc: any) => (
+            <Chip
+              key={alloc.wallet_key}
+              size="small"
+              label={`${alloc.wallet_label}: ₹${Number(alloc.amount || 0).toLocaleString('en-IN')}`}
+              sx={{
+                fontSize: '0.72rem',
+                fontWeight: 700,
+                bgcolor: '#f1f5f9',
+                color: '#0f172a',
+              }}
+            />
+          ))}
+        </Stack>
+      ),
+    },
+    {
+      name: 'Net Payout',
+      selector: (row: any) => row.net_amount,
+      sortable: true,
+      minWidth: '120px',
+      cell: (row: any) => (
+        <Typography sx={{ fontWeight: 800, color: '#15803d', fontSize: '0.9rem' }}>
+          ₹{Number(row.net_amount || 0).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
+        </Typography>
+      ),
+    },
+    {
+      name: 'Status',
+      selector: (row: any) => row.status,
+      minWidth: '120px',
+      cell: (row: any) => (
+        <Chip
+          label={row.status}
+          size="small"
+          color={row.status === 'Completed' ? 'success' : row.status === 'Pending' ? 'warning' : 'default'}
+          sx={{ fontWeight: 700, fontSize: '0.72rem' }}
+        />
+      ),
+    },
+    {
+      name: 'Action / Ledger Split',
+      minWidth: '175px',
+      cell: (row: any) =>
+        row.status === 'Pending' ? (
+          <Button
+            size="small"
+            variant="contained"
+            disabled={processBatch.isPending}
+            onClick={() => processBatch.mutate(row.batch_payout_id)}
+            sx={{ bgcolor: '#0a2558', textTransform: 'none', fontWeight: 700, fontSize: '0.75rem' }}
+          >
+            Process & Split
+          </Button>
+        ) : (
+          <Chip
+            icon={<CallSplitIcon sx={{ fontSize: 14 }} />}
+            label={`${(row.split_transaction_ids || []).length} Ledger Entries`}
+            size="small"
+            variant="outlined"
+            color="primary"
+            sx={{ fontWeight: 700, fontSize: '0.72rem' }}
+          />
+        ),
+    },
+  ];
+
+  return (
+    <Box>
+      <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 1.5, mb: 2 }}>
+        <Typography variant="h6" sx={{ fontWeight: 700, color: '#1e293b' }}>
+          Combined Multi-Wallet Payouts ({filteredBatches.length})
+        </Typography>
+        <TextField
+          size="small"
+          placeholder="Search batch, vendor, status..."
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          sx={{ width: { xs: '100%', sm: 260 } }}
+        />
+      </Box>
+      {isMobile ? (
+        filteredBatches.length === 0 ? (
+          <Typography variant="body2" sx={{ py: 4, color: '#64748b', textAlign: 'center' }}>
+            {isLoading ? 'Loading combined payouts...' : 'No combined multi-wallet payouts found yet.'}
+          </Typography>
+        ) : (
+          <Stack spacing={1.2}>
+            {filteredBatches.map((row: any) => (
+              <Paper
+                key={row.batch_payout_id}
+                variant="outlined"
+                sx={{ p: 1.5, borderRadius: '12px', borderColor: '#e2e8f0' }}
+              >
+                <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 1, mb: 0.6 }}>
+                  <Typography variant="caption" sx={{ fontFamily: 'monospace', fontWeight: 700, color: '#0f172a', wordBreak: 'break-all' }}>
+                    {row.batch_payout_id}
+                  </Typography>
+                  <Chip
+                    label={row.status}
+                    size="small"
+                    color={row.status === 'Completed' ? 'success' : row.status === 'Pending' ? 'warning' : 'default'}
+                    sx={{ fontWeight: 700, fontSize: '0.7rem', height: 22 }}
+                  />
+                </Box>
+                <Typography variant="body2" sx={{ fontWeight: 700, color: '#1e293b' }}>
+                  {row.member_name || 'Vendor'} ({row.member_code || row.member_id})
+                </Typography>
+                <Typography variant="caption" sx={{ color: '#64748b', display: 'block', mb: 0.8 }}>
+                  {getFormattedDate(row.createdAt)}
+                </Typography>
+                <Stack direction="row" flexWrap="wrap" gap={0.6} sx={{ mb: 1 }}>
+                  {(row.wallet_allocations || []).map((alloc: any) => (
+                    <Chip
+                      key={alloc.wallet_key}
+                      size="small"
+                      label={`${alloc.wallet_label}: ₹${Number(alloc.amount || 0).toLocaleString('en-IN')}`}
+                      sx={{ fontSize: '0.7rem', fontWeight: 700, bgcolor: '#f1f5f9' }}
+                    />
+                  ))}
+                </Stack>
+                <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', pt: 0.8, borderTop: '1px dashed #e2e8f0' }}>
+                  <Typography sx={{ fontWeight: 800, color: '#15803d', fontSize: '0.95rem' }}>
+                    Net: ₹{Number(row.net_amount || 0).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
+                  </Typography>
+                  {row.status === 'Pending' ? (
+                    <Button
+                      size="small"
+                      variant="contained"
+                      disabled={processBatch.isPending}
+                      onClick={() => processBatch.mutate(row.batch_payout_id)}
+                      sx={{ bgcolor: '#0a2558', textTransform: 'none', fontWeight: 700, fontSize: '0.75rem' }}
+                    >
+                      Process & Split
+                    </Button>
+                  ) : (
+                    <Chip
+                      icon={<CallSplitIcon sx={{ fontSize: 14 }} />}
+                      label={`${(row.split_transaction_ids || []).length} Split`}
+                      size="small"
+                      variant="outlined"
+                      color="primary"
+                      sx={{ fontWeight: 700, fontSize: '0.7rem' }}
+                    />
+                  )}
+                </Box>
+              </Paper>
+            ))}
+          </Stack>
+        )
+      ) : (
+        <DataTable
+          columns={columns}
+          data={filteredBatches}
+          customStyles={DASHBOARD_CUTSOM_STYLE}
+          progressPending={isLoading}
+          pagination
+          paginationPerPage={25}
+          highlightOnHover
+          responsive
+          noDataComponent={
+            <Typography variant="body2" sx={{ py: 4, color: '#64748b' }}>
+              No combined multi-wallet payouts found yet.
+            </Typography>
+          }
+        />
+      )}
+    </Box>
   );
 };

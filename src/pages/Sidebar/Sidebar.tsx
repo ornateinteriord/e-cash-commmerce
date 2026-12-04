@@ -87,46 +87,120 @@ const Sidebar = ({ isOpen, onClose, role }: { isOpen: boolean, onClose: () => vo
             exit={{ opacity: 0, x: -20 }}
             transition={{ duration: 0.2 }}
             style={{
-              padding: isNidhiRole ? '10px 16px 0px 16px' : '15px 16px',
+              padding: '14px 14px 14px 16px',
               flexDirection: 'column',
-              alignItems: 'flex-start',
-              gap: '5px'
+              alignItems: 'stretch',
+              borderBottom: isNidhiRole ? '1px solid rgba(255, 255, 255, 0.08)' : '1px solid #E2E8F0',
             }}
           >
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', width: '100%' }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                <Avatar
-                  alt="User Avatar"
-                  src={fethedUser?.profile_image || ''}
-                  sx={isNidhiRole ? {
-                    width: 44,
-                    height: 44,
-                    background: 'linear-gradient(135deg, #FE8001 0%, #FF9933 100%)',
-                    boxShadow: '0 4px 12px rgba(254, 128, 1, 0.3)',
-                    border: '2px solid rgba(254, 128, 1, 0.5)',
-                  } : { width: 44, height: 44, bgcolor: '#FE8001', color: '#FFFFFF' }}
+            {(() => {
+              const displayName = fethedUser?.Name || name || 'User';
+              const displayId =
+                fethedUser?.member_code ||
+                fethedUser?.Member_id ||
+                fethedUser?.member_id ||
+                fethedUser?.username ||
+                '';
+              const showIdBadge = Boolean(displayId) && displayId !== displayName;
+              const badgeText = showIdBadge
+                ? `ID: ${displayId}`
+                : role
+                  ? String(role).replace(/_/g, ' ')
+                  : '';
+
+              return (
+                <div
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    gap: '10px',
+                    width: '100%',
+                    padding: isNidhiRole ? '10px 12px' : '0',
+                    borderRadius: isNidhiRole ? '12px' : '0',
+                    background: isNidhiRole ? 'rgba(255, 255, 255, 0.04)' : 'transparent',
+                    border: isNidhiRole ? '1px solid rgba(255, 255, 255, 0.07)' : 'none',
+                  }}
                 >
-                  {!fethedUser?.profileImage && name?.charAt(0).toUpperCase()}
-                </Avatar>
-                <div className="welcome-text" style={{ padding: '0 4px', color: isNidhiRole ? '#FFFFFF' : undefined }}>
-                  <Typography style={isNidhiRole ? {
-                    fontWeight: 'bold',
-                    color: '#FE8001',
-                    fontSize: '0.85rem',
-                    textShadow: '0 1px 2px rgba(0, 0, 0, 0.3)',
-                    lineHeight: '1.2',
-                  } : { fontWeight: 'bold', color: '#FE8001', fontSize: '0.85rem' }}>Welcome,</Typography>
-                  <Typography style={isNidhiRole ? {
-                    color: 'rgba(255, 255, 255, 0.85)',
-                    fontSize: '0.75rem',
-                    fontWeight: '400',
-                    marginTop: '0px',
-                  } : { fontWeight: '600', fontSize: '0.8rem', color: '#1F333B' }}>
-                    {fethedUser?.Name || name}
-                    {isNidhiRole && <><br />ID: {fethedUser?.member_code || fethedUser?.Member_id || fethedUser?.member_id || fethedUser?.username || ''}</>}
-                  </Typography>
-                </div>
-              </div>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '11px', minWidth: 0, flex: 1 }}>
+                    <Avatar
+                      alt="User Avatar"
+                      src={fethedUser?.profile_image || ''}
+                      sx={
+                        isNidhiRole
+                          ? {
+                              width: 40,
+                              height: 40,
+                              flexShrink: 0,
+                              fontWeight: 800,
+                              fontSize: '1rem',
+                              color: '#FFFFFF',
+                              background: 'linear-gradient(135deg, #FE8001 0%, #FF9933 100%)',
+                              boxShadow: '0 4px 12px rgba(254, 128, 1, 0.28)',
+                              border: '2px solid rgba(254, 128, 1, 0.45)',
+                            }
+                          : {
+                              width: 40,
+                              height: 40,
+                              flexShrink: 0,
+                              fontWeight: 800,
+                              bgcolor: '#FE8001',
+                              color: '#FFFFFF',
+                            }
+                      }
+                    >
+                      {!fethedUser?.profileImage && displayName.charAt(0).toUpperCase()}
+                    </Avatar>
+
+                    <div className="welcome-text" style={{ minWidth: 0, flex: 1 }}>
+                      <Typography
+                        sx={{
+                          fontWeight: 700,
+                          color: '#FE8001',
+                          fontSize: '0.65rem',
+                          letterSpacing: '0.08em',
+                          textTransform: 'uppercase',
+                          lineHeight: 1.2,
+                        }}
+                      >
+                        Welcome back
+                      </Typography>
+                      <Typography
+                        noWrap
+                        title={displayName}
+                        sx={{
+                          color: isNidhiRole ? '#FFFFFF' : '#1F333B',
+                          fontSize: '0.92rem',
+                          fontWeight: 700,
+                          lineHeight: 1.3,
+                          mt: '1px',
+                        }}
+                      >
+                        {displayName}
+                      </Typography>
+                      {badgeText && (
+                        <Typography
+                          noWrap
+                          sx={{
+                            display: 'inline-block',
+                            mt: '4px',
+                            px: '7px',
+                            py: '1px',
+                            borderRadius: '6px',
+                            fontSize: '0.66rem',
+                            fontWeight: 600,
+                            fontFamily: showIdBadge ? 'monospace' : 'inherit',
+                            letterSpacing: showIdBadge ? '0.02em' : '0.06em',
+                            color: isNidhiRole ? 'rgba(255, 255, 255, 0.78)' : '#475569',
+                            bgcolor: isNidhiRole ? 'rgba(255, 255, 255, 0.08)' : '#F1F5F9',
+                            maxWidth: '100%',
+                          }}
+                        >
+                          {badgeText}
+                        </Typography>
+                      )}
+                    </div>
+                  </div>
 
               {/* Mobile Close Button */}
               <IconButton
@@ -147,14 +221,16 @@ const Sidebar = ({ isOpen, onClose, role }: { isOpen: boolean, onClose: () => vo
               >
                 <CloseIcon fontSize="small" />
               </IconButton>
-            </div>
+                </div>
+              );
+            })()}
           </motion.div>
         )}
       </AnimatePresence>
       <div style={{
-        height: 'calc(100vh - 100px)',
+        height: 'calc(100vh - 110px)',
         overflowY: 'auto',
-        paddingTop: isNidhiRole ? '0px' : undefined,
+        paddingTop: isNidhiRole ? '10px' : undefined,
         paddingLeft: isNidhiRole ? '10px' : undefined,
         paddingRight: isNidhiRole ? '10px' : undefined,
         paddingBottom: '80px'

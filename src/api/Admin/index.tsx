@@ -563,3 +563,75 @@ export const useApproveKYC = () => {
     },
   });
 };
+
+export interface CreateCombinedPayoutPayload {
+  member_id: string;
+  source_transaction_ids: string[];
+  payment_mode?: "Manual" | "Bank Transfer" | "UPI" | "Cashfree";
+  remarks?: string;
+  process_immediately?: boolean;
+}
+
+export const useGetCombinedPayouts = (status = "All", memberId = "") => {
+  return useQuery({
+    queryKey: ["combinedPayouts", status, memberId],
+    queryFn: async () => {
+      const response = await get("/admin/payouts/combined", {
+        status,
+        ...(memberId ? { member_id: memberId } : {}),
+      });
+      if (response?.success) {
+        return response.data || [];
+      }
+      throw new Error(response?.message || "Failed to fetch combined payouts");
+    },
+  });
+};
+
+export const useCreateCombinedPayout = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (payload: CreateCombinedPayoutPayload) => {
+      return await post("/admin/payouts/combined", payload);
+    },
+    onSuccess: (response) => {
+      if (response?.success) {
+        toast.success(response.message || "Combined payout processed");
+        queryClient.invalidateQueries({ queryKey: ["combinedPayouts"] });
+        queryClient.invalidateQueries({ queryKey: ["withdrawals", "pending"] });
+        queryClient.invalidateQueries({ queryKey: ["withdrawals", "completed"] });
+        queryClient.invalidateQueries({ queryKey: ["allMembers"] });
+        queryClient.invalidateQueries({ queryKey: ["AllTransactionDetails"] });
+      } else {
+        toast.error(response?.message || "Combined payout failed");
+      }
+    },
+    onError: (error: any) => {
+      toast.error(error?.response?.data?.message || error?.message || "Combined payout failed");
+    },
+  });
+};
+
+export const useProcessCombinedPayout = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (batchId: string) => {
+      return await post(`/admin/payouts/combined/${batchId}/process`, {});
+    },
+    onSuccess: (response) => {
+      if (response?.success) {
+        toast.success(response.message || "Combined payout processed & split");
+        queryClient.invalidateQueries({ queryKey: ["combinedPayouts"] });
+        queryClient.invalidateQueries({ queryKey: ["withdrawals", "pending"] });
+        queryClient.invalidateQueries({ queryKey: ["withdrawals", "completed"] });
+        queryClient.invalidateQueries({ queryKey: ["allMembers"] });
+        queryClient.invalidateQueries({ queryKey: ["AllTransactionDetails"] });
+      } else {
+        toast.error(response?.message || "Failed to process combined payout");
+      }
+    },
+    onError: (error: any) => {
+      toast.error(error?.response?.data?.message || error?.message || "Failed to process combined payout");
+    },
+  });
+};

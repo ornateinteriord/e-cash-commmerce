@@ -32,7 +32,7 @@ const ProductLevelWallet: React.FC = () => {
   const withdrawMutation = useProductLevelWalletWithdraw(memberId);
 
   const [amount, setAmount] = useState<string>("");
-  const [deduction, setDeduction] = useState<number>(0);
+  // const [deduction, setDeduction] = useState<number>(0);
   const [netAmount, setNetAmount] = useState<number>(0);
   const [isHistoryOpen, setIsHistoryOpen] = useState<boolean>(true);
   const [searchQuery, setSearchQuery] = useState<string>("");
@@ -125,11 +125,12 @@ const ProductLevelWallet: React.FC = () => {
     setAmount(value);
     const num = parseFloat(value);
     if (!isNaN(num) && num > 0) {
-      const ded = num * 0.05;
-      setDeduction(ded);
+      // const ded = num * 0.05;
+      const ded = 0; // 5% deduction temporarily disabled
+      // setDeduction(ded);
       setNetAmount(num - ded);
     } else {
-      setDeduction(0);
+      // setDeduction(0);
       setNetAmount(0);
     }
   };
@@ -138,8 +139,9 @@ const ProductLevelWallet: React.FC = () => {
     if (availableBalance <= 0) return;
     const calculated = Math.floor((availableBalance * percent) / 100);
     setAmount(String(calculated));
-    const ded = calculated * 0.05;
-    setDeduction(ded);
+    // const ded = calculated * 0.05;
+    const ded = 0; // 5% deduction temporarily disabled
+    // setDeduction(ded);
     setNetAmount(calculated - ded);
   };
 
@@ -160,7 +162,7 @@ const ProductLevelWallet: React.FC = () => {
       {
         onSuccess: () => {
           setAmount("");
-          setDeduction(0);
+          // setDeduction(0);
           setNetAmount(0);
           refetch();
         }
@@ -376,12 +378,14 @@ const ProductLevelWallet: React.FC = () => {
                 ₹{parseFloat(amount).toFixed(2)}
               </Typography>
             </Box>
+            {/* 5% deduction temporarily disabled
             <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 0.8 }}>
               <Typography sx={{ fontSize: '0.84rem', color: '#DC2626' }}>Standard Deduction (5% TDS / Admin):</Typography>
               <Typography sx={{ fontSize: '0.86rem', fontWeight: 700, color: '#DC2626' }}>
                 - ₹{deduction.toFixed(2)}
               </Typography>
             </Box>
+            */}
             <Divider sx={{ my: 1, borderColor: '#BAE6FD' }} />
             <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
               <Typography sx={{ fontSize: '0.9rem', fontWeight: 800, color: '#0369A1' }}>Net Payout Amount:</Typography>

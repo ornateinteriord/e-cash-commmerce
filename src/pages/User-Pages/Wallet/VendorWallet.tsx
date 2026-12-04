@@ -34,7 +34,7 @@ const VendorWallet: React.FC = () => {
   const withdrawMutation = useVendorWalletWithdraw(memberId);
 
   const [amount, setAmount] = useState<string>("");
-  const [deduction, setDeduction] = useState<number>(0);
+  // const [deduction, setDeduction] = useState<number>(0);
   const [netAmount, setNetAmount] = useState<number>(0);
   const [isHistoryOpen, setIsHistoryOpen] = useState<boolean>(true);
   const [searchQuery, setSearchQuery] = useState<string>("");
@@ -161,11 +161,12 @@ const VendorWallet: React.FC = () => {
     setAmount(value);
     const num = parseFloat(value);
     if (!isNaN(num) && num > 0) {
-      const ded = num * 0.05;
-      setDeduction(ded);
+      // const ded = num * 0.05;
+      const ded = 0; // 5% deduction temporarily disabled
+      // setDeduction(ded);
       setNetAmount(num - ded);
     } else {
-      setDeduction(0);
+      // setDeduction(0);
       setNetAmount(0);
     }
   };
@@ -174,8 +175,9 @@ const VendorWallet: React.FC = () => {
     if (effectiveMaxWithdrawal <= 0) return;
     const calculated = Math.floor((effectiveMaxWithdrawal * percent) / 100);
     setAmount(String(calculated));
-    const ded = calculated * 0.05;
-    setDeduction(ded);
+    // const ded = calculated * 0.05;
+    const ded = 0; // 5% deduction temporarily disabled
+    // setDeduction(ded);
     setNetAmount(calculated - ded);
   };
 
@@ -201,7 +203,7 @@ const VendorWallet: React.FC = () => {
       {
         onSuccess: () => {
           setAmount("");
-          setDeduction(0);
+          // setDeduction(0);
           setNetAmount(0);
           refetch();
         }
@@ -392,7 +394,7 @@ const VendorWallet: React.FC = () => {
                 ? `Amount exceeds available ROI earnings (₹${effectiveMaxWithdrawal.toFixed(2)}). Package amount cannot be withdrawn.`
                 : remainingLimit > 0 && parseFloat(amount) > remainingLimit
                   ? `Amount exceeds remaining 2X package limit (₹${remainingLimit.toFixed(2)})`
-                  : "Standard 5% processing deduction applies"
+                  : undefined // "Standard 5% processing deduction applies"
             }
             sx={{
               mb: 2,
@@ -450,10 +452,12 @@ const VendorWallet: React.FC = () => {
                 <Typography variant="body2" sx={{ color: '#64748B', fontWeight: 600 }}>Gross Amount</Typography>
                 <Typography variant="body2" sx={{ fontWeight: 800, color: '#1F333B' }}>₹{parseFloat(amount).toFixed(2)}</Typography>
               </Box>
+              {/* 5% deduction temporarily disabled
               <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
                 <Typography variant="body2" sx={{ color: '#64748B', fontWeight: 600 }}>Deduction (5%)</Typography>
                 <Typography variant="body2" sx={{ fontWeight: 800, color: '#DC2626' }}>- ₹{deduction.toFixed(2)}</Typography>
               </Box>
+              */}
               <Divider sx={{ my: 0.5 }} />
               <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                 <Typography variant="subtitle2" sx={{ color: '#059669', fontWeight: 800 }}>Net Payout Amount</Typography>
