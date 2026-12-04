@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { Suspense, lazy, useState, useEffect, useMemo } from 'react';
 import { useSearchParams, useNavigate } from 'react-router-dom';
 import { Typography, Box, CircularProgress, Paper, Button, IconButton, Avatar, Dialog, DialogTitle, DialogContent, DialogContentText, DialogActions, Chip, useMediaQuery } from '@mui/material';
 
@@ -22,12 +22,12 @@ import StorefrontIcon from '@mui/icons-material/Storefront';
 import MonetizationOnIcon from '@mui/icons-material/MonetizationOn';
 import ShoppingCartIcon from '@mui/icons-material/ShoppingCart';
 import QrCode2Icon from '@mui/icons-material/QrCode2';
-import ReferralQRDialog from '../../../components/Referral/ReferralQRDialog';
+const ReferralQRDialog = lazy(() => import('../../../components/Referral/ReferralQRDialog'));
 import { extractTransactionAmount } from '../../../utils/DataTableColumnsProvider';
 import { toast } from 'react-toastify';
 
 import TokenService from '../../../api/token/tokenService';
-import { useVerifyPayment, parsePaymentRedirectParams, useGetTransactionDetails, useGetWalletOverview, useGetMemberDetails, useGetDailyPayout, useGetVendorWalletOverview, useGetEarningWalletOverview } from '../../../api/Memeber';
+import { useVerifyPayment, parsePaymentRedirectParams, useGetTransactionDetails, useGetWalletOverview, useGetMemberDetails, useGetVendorWalletOverview, useGetEarningWalletOverview } from '../../../api/Memeber';
 
 import ProductsContainer from './ProductsContainer';
 import TokenCoin from '../../../components/common/TokenCoin';
@@ -54,7 +54,6 @@ const UserDashboard = () => {
   const referralCode = memberDetails?.member_code || memberDetails?.Member_code || memberDetails?.Member_id || memberDetails?.member_id || memberId || '';
   const { mutate: verifyPayment, isPending: isVerifyingPayment } = useVerifyPayment();
   const { data: transactionsData, refetch: refetchTransactions } = useGetTransactionDetails("all");
-  useGetDailyPayout(memberId);
 
   // Vendor Level Benefits (50/100-day Daily ROI) total calculated directly from user transactions as fallback
   const calculatedLevelDailyRoi = useMemo(() => {
@@ -2144,13 +2143,17 @@ const UserDashboard = () => {
           <ReTopupDialog open={reTopupDialogOpen} onClose={() => setReTopupDialogOpen(false)} />
         </>
       )} */}
-      <ReferralQRDialog
-        open={referralQRDialogOpen}
-        onClose={() => setReferralQRDialogOpen(false)}
-        vendorName={memberDetails?.Name || 'Vendor'}
-        vendorCode={referralCode || memberDetails?.member_code || memberDetails?.Member_code || memberDetails?.Member_id || memberDetails?.member_id || memberId || ''}
-        initialType={referralQRType}
-      />
+      {referralQRDialogOpen && (
+        <Suspense fallback={null}>
+          <ReferralQRDialog
+            open={referralQRDialogOpen}
+            onClose={() => setReferralQRDialogOpen(false)}
+            vendorName={memberDetails?.Name || 'Vendor'}
+            vendorCode={referralCode || memberDetails?.member_code || memberDetails?.Member_code || memberDetails?.Member_id || memberDetails?.member_id || memberId || ''}
+            initialType={referralQRType}
+          />
+        </Suspense>
+      )}
     </Box>
   );
 };

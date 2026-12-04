@@ -17,6 +17,7 @@ const ROIBenifits = () => {
     if (!acc[memberId]) {
       acc[memberId] = {
         member_id: memberId,
+        member_code: curr.member_code || curr.memberCode || '',
         name: curr.Name || curr.name || curr.memberName || curr.member_name || '-',
         totalAmount: 0,
       };

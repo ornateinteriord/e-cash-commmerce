@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Typography, Card, CardContent, Box, Button, CircularProgress, Dialog, DialogTitle, DialogContent, DialogActions, DialogContentText, TextField,  } from '@mui/material';
 import DataTable from 'react-data-table-component';
-import { DASHBOARD_CUTSOM_STYLE, getWithdrawPendingColumns } from '../../../utils/DataTableColumnsProvider';
+import { DASHBOARD_CUTSOM_STYLE, formatVendorNameAndCode, getWithdrawPendingColumns } from '../../../utils/DataTableColumnsProvider';
 import { useGetPendingWithdrawals, useApproveWithdrawal } from '../../../api/Memeber';
 import { toast } from 'react-toastify';
 
@@ -150,7 +150,7 @@ const WithdrawPending: React.FC = () => {
                 border: '1px solid #bbf7d0'
               }}>
                 <Typography sx={{ color: '#64748b' }}>Member</Typography>
-                <Typography sx={{ fontWeight: 600, color: '#059669' }}>{selectedTx?.member_id}</Typography>
+                <Typography sx={{ fontWeight: 600, color: '#059669' }}>{formatVendorNameAndCode(selectedTx)}</Typography>
               </Box>
             </Box>
           </Box>

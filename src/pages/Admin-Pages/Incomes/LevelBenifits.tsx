@@ -51,6 +51,7 @@ const LevelBenifits = () => {
     if (!acc[memberId]) {
       acc[memberId] = {
         member_id: memberId,
+        member_code: curr.member_code || curr.memberCode || '',
         name: curr.Name || curr.name || curr.memberName || curr.member_name || '-',
         totalAmount: 0,
         txCount: 0,
@@ -86,6 +87,7 @@ const LevelBenifits = () => {
     const q = searchQuery.toLowerCase();
     return (
       (item.member_id && item.member_id.toLowerCase().includes(q)) ||
+      (item.member_code && item.member_code.toLowerCase().includes(q)) ||
       (item.name && item.name.toLowerCase().includes(q)) ||
       (item.totalAmount && item.totalAmount.toString().includes(q))
     );

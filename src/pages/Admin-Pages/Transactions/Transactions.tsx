@@ -98,7 +98,8 @@ export const TransactionDataTable = ({
     return filteredData.filter((item: any) => {
       const vId = String(item.member_id || item.Member_id || '').toLowerCase();
       const vCode = String(item.member_code || '').toLowerCase();
-      return vId.includes(q) || vCode.includes(q);
+      const vName = String(item.Name || item.name || '').toLowerCase();
+      return vId.includes(q) || vCode.includes(q) || vName.includes(q);
     });
   }, [filteredData, appliedVendorId]);
 

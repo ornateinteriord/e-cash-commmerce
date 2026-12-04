@@ -4,7 +4,7 @@ import CancelIcon from '@mui/icons-material/Cancel';
 import CloseIcon from '@mui/icons-material/Close';
 import VisibilityIcon from '@mui/icons-material/Visibility';
 import DataTable from 'react-data-table-component';
-import { DASHBOARD_CUTSOM_STYLE } from '../../../utils/DataTableColumnsProvider';
+import { DASHBOARD_CUTSOM_STYLE, formatVendorNameAndCode } from '../../../utils/DataTableColumnsProvider';
 import { useGetAddOnRequests, useEvaluateAddOnMutation } from '../../../api/Packages';
 import { useState, useMemo } from 'react';
 import useSearch from '../../../hooks/SearchQuery';
@@ -30,7 +30,7 @@ const AdminAddOnRequests = () => {
 
   const columns = [
     { name: 'Request ID', selector: (row: any) => row.request_id, sortable: true, wrap: true },
-    { name: 'Vendor ID', selector: (row: any) => row.member_id, sortable: true },
+    { name: 'Vendor', selector: (row: any) => formatVendorNameAndCode(row), sortable: true, wrap: true },
     {
       name: 'Amount Requested',
       selector: (row: any) => `${row.requested_amount}`,

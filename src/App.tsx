@@ -9,24 +9,29 @@ import { CssBaseline, useMediaQuery } from '@mui/material';
 import { ThemeProvider } from '@mui/material/styles';
 import { theme } from './theme';
 
-import Members, {
-  ActiveMembers,
-  InActiveMembers,
-  PendingMembers,
-  PermissionsMembers,
-} from "./pages/Admin-Pages/Members/Members";
-import { GeneratePackages, PackageHistory, PackageRequests, UnusedPackages, UsedPackages,  } from './pages/Admin-Pages/Packages/Packages';
-import KYCApproval from "./pages/Admin-Pages/KYCApproval/KYCApproval";
-import KYCApproved from "./pages/Admin-Pages/KYCApproved/KYCApproved";
-import Tree from "./pages/User-Pages/Team/Tree";
-import Team from "./pages/User-Pages/Team/Team";
+const Members = lazy(() => import("./pages/Admin-Pages/Members/Members"));
+const ActiveMembers = lazy(() => import("./pages/Admin-Pages/Members/Members").then(m => ({ default: m.ActiveMembers })));
+const InActiveMembers = lazy(() => import("./pages/Admin-Pages/Members/Members").then(m => ({ default: m.InActiveMembers })));
+const PendingMembers = lazy(() => import("./pages/Admin-Pages/Members/Members").then(m => ({ default: m.PendingMembers })));
+const PermissionsMembers = lazy(() => import("./pages/Admin-Pages/Members/Members").then(m => ({ default: m.PermissionsMembers })));
+
+const GeneratePackages = lazy(() => import("./pages/Admin-Pages/Packages/Packages").then(m => ({ default: m.GeneratePackages })));
+const PackageHistory = lazy(() => import("./pages/Admin-Pages/Packages/Packages").then(m => ({ default: m.PackageHistory })));
+const PackageRequests = lazy(() => import("./pages/Admin-Pages/Packages/Packages").then(m => ({ default: m.PackageRequests })));
+const UnusedPackages = lazy(() => import("./pages/Admin-Pages/Packages/Packages").then(m => ({ default: m.UnusedPackages })));
+const UsedPackages = lazy(() => import("./pages/Admin-Pages/Packages/Packages").then(m => ({ default: m.UsedPackages })));
+
+const KYCApproval = lazy(() => import("./pages/Admin-Pages/KYCApproval/KYCApproval"));
+const KYCApproved = lazy(() => import("./pages/Admin-Pages/KYCApproved/KYCApproved"));
+const Tree = lazy(() => import("./pages/User-Pages/Team/Tree"));
+const Team = lazy(() => import("./pages/User-Pages/Team/Team"));
 import ProtectedRoute from "./routeProtecter/RouteProtecter";
 import useAuth from "./hooks/use-auth";
 import PublicRoute from "./routeProtecter/PublicRoutes";
 import UserProvider from "./context/user/userContextProvider";
-import MembersUpdateForm from "./pages/Admin-Pages/UpdateForms";
-import ChatNotificationListener from "./components/Chat/ChatNotificationListener";
-import MobileBottomNav from "./components/common/MobileBottomNav";
+const MembersUpdateForm = lazy(() => import("./pages/Admin-Pages/UpdateForms"));
+const ChatNotificationListener = lazy(() => import("./components/Chat/ChatNotificationListener"));
+const MobileBottomNav = lazy(() => import("./components/common/MobileBottomNav"));
 import ScrollToTop from "./components/common/ScrollToTop";
 import LoadingComponent from "./components/common/LoadingComponent";
 
@@ -283,6 +288,8 @@ const ShouldShowFooter = () => {
 const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
+      staleTime: 30 * 1000,
+      gcTime: 5 * 60 * 1000,
       refetchOnWindowFocus: false,
       retry: 1,
     },
@@ -341,7 +348,11 @@ const RoutesProvider = ({
     <>
       <Navbar shouldHide={hideNavbar} onToggleSidebar={() => setIsOpen(!isOpen)} />
       {showPublicNavbar && <PublicNavbar />}
-      <ChatNotificationListener />
+      {isLoggedIn && (
+        <Suspense fallback={null}>
+          <ChatNotificationListener />
+        </Suspense>
+      )}
 
       <div
         style={{
@@ -700,7 +711,11 @@ const RoutesProvider = ({
           {hideSidebar && shouldShowFooter && <Footer />}
         </div>
       </div>
-      {!isAdmin && isLoggedIn && <MobileBottomNav />}
+      {!isAdmin && isLoggedIn && (
+        <Suspense fallback={null}>
+          <MobileBottomNav />
+        </Suspense>
+      )}
     </>
   );
 };

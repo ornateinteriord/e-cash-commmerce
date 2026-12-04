@@ -44,85 +44,152 @@ const AdminDashboard = () => {
     );
   }, [levelBenefits]);
 
-  const activeSchedulesCount = Array.isArray(levelRoiSchedules)
-    ? levelRoiSchedules.filter((s: any) => s.status === 'Active').length
-    : 0;
+  const activeSchedulesCount = useMemo(
+    () => (Array.isArray(levelRoiSchedules) ? levelRoiSchedules.filter((s: any) => s.status === 'Active').length : 0),
+    [levelRoiSchedules]
+  );
 
   const isLoading = membersLoading || roiLoading;
   const error = membersError;
 
-  const sortedMembers = [...members].sort((a, b) => {
-    return new Date(b.createdAt || b.Date_of_joining).getTime() -
-      new Date(a.createdAt || a.Date_of_joining).getTime();
-  });
+  const sortedMembers = useMemo(
+    () =>
+      [...members].sort(
+        (a, b) =>
+          new Date(b.createdAt || b.Date_of_joining).getTime() -
+          new Date(a.createdAt || a.Date_of_joining).getTime()
+      ),
+    [members]
+  );
 
-  const totalMembers = members.length;
-  const activeMembers = members.filter((member: any) =>
-    member.status?.toLowerCase() === 'active'
-  ).length;
+  const { totalMembers, activeMembers, pendingMembers, totalDepositWalletBalance, totalVendorWalletBalance, totalEarningWalletBalance } = useMemo(() => {
+    let active = 0;
+    let pending = 0;
+    let depositBal = 0;
+    let vendorBal = 0;
+    let earningBal = 0;
 
-  const pendingMembers = members.filter((member: any) =>
-    member.status?.toLowerCase() === 'pending'
-  ).length;
+    for (const m of members as any[]) {
+      const st = m.status?.toLowerCase();
+      if (st === 'active') active++;
+      else if (st === 'pending') pending++;
+      depositBal += parseFloat(m.wallet_balance) || 0;
+      vendorBal += parseFloat(m.vendor_wallet) || 0;
+      earningBal += parseFloat(m.earning_wallet) || 0;
+    }
 
-  // Helper classifiers for unambiguous wallet matching
-  const isProdLvl = (tx: any) => {
-    const type = String(tx.transaction_type || '').toLowerCase();
-    const desc = String(tx.description || '').toLowerCase();
-    return type.includes('product level') || desc.includes('product level');
-  };
+    return {
+      totalMembers: members.length,
+      activeMembers: active,
+      pendingMembers: pending,
+      totalDepositWalletBalance: depositBal,
+      totalVendorWalletBalance: vendorBal,
+      totalEarningWalletBalance: earningBal,
+    };
+  }, [members]);
 
-  const isEarnWth = (tx: any) => {
-    const type = String(tx.transaction_type || '').toLowerCase();
-    const desc = String(tx.description || '').toLowerCase();
-    return (
-      type.includes('earning withdrawal') ||
-      type === 'earning withdrawal' ||
-      desc.includes('earning wallet') ||
-      desc.includes('earning withdrawal') ||
-      (type.includes('earning') && !desc.includes('sale value') && !desc.includes('vendor wallet'))
-    );
-  };
+  const {
+    pendingMainWithdrawals,
+    pendingMainAmount,
+    completedMainAmount,
+    pendingVendorWithdrawals,
+    pendingVendorAmount,
+    completedVendorAmount,
+    pendingEarningWithdrawals,
+    pendingEarningAmount,
+    completedEarningAmount,
+    pendingProductLevelWithdrawals,
+    pendingProductLevelAmount,
+    completedProductLevelAmount,
+  } = useMemo(() => {
+    const isProdLvl = (tx: any) => {
+      const type = String(tx.transaction_type || '').toLowerCase();
+      const desc = String(tx.description || '').toLowerCase();
+      return type.includes('product level') || desc.includes('product level');
+    };
 
-  const isVendWth = (tx: any) => {
-    if (isProdLvl(tx) || isEarnWth(tx)) return false;
-    const type = String(tx.transaction_type || '').toLowerCase();
-    const desc = String(tx.description || '').toLowerCase();
-    return (
-      type.includes('vendor withdrawal') ||
-      desc.includes('vendor wallet') ||
-      desc.includes('sale value') ||
-      parseFloat(tx.vw_debit || 0) > 0 ||
-      (type.includes('vendor') && !desc.includes('earning'))
-    );
-  };
+    const isEarnWth = (tx: any) => {
+      const type = String(tx.transaction_type || '').toLowerCase();
+      const desc = String(tx.description || '').toLowerCase();
+      return (
+        type.includes('earning withdrawal') ||
+        type === 'earning withdrawal' ||
+        desc.includes('earning wallet') ||
+        desc.includes('earning withdrawal') ||
+        (type.includes('earning') && !desc.includes('sale value') && !desc.includes('vendor wallet'))
+      );
+    };
 
-  const isMainWth = (tx: any) => {
-    return !isVendWth(tx) && !isEarnWth(tx) && !isProdLvl(tx);
-  };
+    const isVendWth = (tx: any) => {
+      if (isProdLvl(tx) || isEarnWth(tx)) return false;
+      const type = String(tx.transaction_type || '').toLowerCase();
+      const desc = String(tx.description || '').toLowerCase();
+      return (
+        type.includes('vendor withdrawal') ||
+        desc.includes('vendor wallet') ||
+        desc.includes('sale value') ||
+        parseFloat(tx.vw_debit || 0) > 0 ||
+        (type.includes('vendor') && !desc.includes('earning'))
+      );
+    };
 
-  // Wallet 1: First / Deposit Wallet
-  const totalDepositWalletBalance = members.reduce((acc: number, m: any) => acc + (parseFloat(m.wallet_balance) || 0), 0);
-  const pendingMainWithdrawals = (pendingWithdrawals || []).filter(isMainWth);
-  const pendingMainAmount = pendingMainWithdrawals.reduce((acc: number, tx: any) => acc + (parseFloat(tx.ew_debit) || parseFloat(tx.gross_amount) || 0), 0);
-  const completedMainAmount = (approvedWithdrawals || []).filter(isMainWth).reduce((acc: number, tx: any) => acc + (parseFloat(tx.net_amount) || parseFloat(tx.gross_amount) || parseFloat(tx.ew_debit) || 0), 0);
+    const pMain: any[] = [];
+    const pVend: any[] = [];
+    const pEarn: any[] = [];
+    const pProd: any[] = [];
+    let pMainAmt = 0;
+    let pVendAmt = 0;
+    let pEarnAmt = 0;
+    let pProdAmt = 0;
 
-  // Wallet 2: Sale Value Wallet (Vendor Wallet)
-  const totalVendorWalletBalance = members.reduce((acc: number, m: any) => acc + (parseFloat(m.vendor_wallet) || 0), 0);
-  const pendingVendorWithdrawals = (pendingWithdrawals || []).filter(isVendWth);
-  const pendingVendorAmount = pendingVendorWithdrawals.reduce((acc: number, tx: any) => acc + (parseFloat(tx.vw_debit) || parseFloat(tx.gross_amount) || 0), 0);
-  const completedVendorAmount = (approvedWithdrawals || []).filter(isVendWth).reduce((acc: number, tx: any) => acc + (parseFloat(tx.vw_debit) || parseFloat(tx.net_amount) || parseFloat(tx.gross_amount) || 0), 0);
+    for (const tx of pendingWithdrawals || []) {
+      if (isProdLvl(tx)) {
+        pProd.push(tx);
+        pProdAmt += parseFloat(tx.gross_amount) || parseFloat(tx.ew_debit) || 0;
+      } else if (isVendWth(tx)) {
+        pVend.push(tx);
+        pVendAmt += parseFloat(tx.vw_debit) || parseFloat(tx.gross_amount) || 0;
+      } else if (isEarnWth(tx)) {
+        pEarn.push(tx);
+        pEarnAmt += parseFloat(tx.ew_debit) || parseFloat(tx.gross_amount) || 0;
+      } else {
+        pMain.push(tx);
+        pMainAmt += parseFloat(tx.ew_debit) || parseFloat(tx.gross_amount) || 0;
+      }
+    }
 
-  // Wallet 3: Earning Wallet
-  const totalEarningWalletBalance = members.reduce((acc: number, m: any) => acc + (parseFloat(m.earning_wallet) || 0), 0);
-  const pendingEarningWithdrawals = (pendingWithdrawals || []).filter(isEarnWth);
-  const pendingEarningAmount = pendingEarningWithdrawals.reduce((acc: number, tx: any) => acc + (parseFloat(tx.ew_debit) || parseFloat(tx.gross_amount) || 0), 0);
-  const completedEarningAmount = (approvedWithdrawals || []).filter(isEarnWth).reduce((acc: number, tx: any) => acc + (parseFloat(tx.net_amount) || parseFloat(tx.gross_amount) || parseFloat(tx.ew_debit) || 0), 0);
+    let cMainAmt = 0;
+    let cVendAmt = 0;
+    let cEarnAmt = 0;
+    let cProdAmt = 0;
 
-  // Wallet 4: Product Level Wallet
-  const pendingProductLevelWithdrawals = (pendingWithdrawals || []).filter(isProdLvl);
-  const pendingProductLevelAmount = pendingProductLevelWithdrawals.reduce((acc: number, tx: any) => acc + (parseFloat(tx.gross_amount) || parseFloat(tx.ew_debit) || 0), 0);
-  const completedProductLevelAmount = (approvedWithdrawals || []).filter(isProdLvl).reduce((acc: number, tx: any) => acc + (parseFloat(tx.net_amount) || parseFloat(tx.gross_amount) || parseFloat(tx.ew_debit) || 0), 0);
+    for (const tx of approvedWithdrawals || []) {
+      if (isProdLvl(tx)) {
+        cProdAmt += parseFloat(tx.net_amount) || parseFloat(tx.gross_amount) || parseFloat(tx.ew_debit) || 0;
+      } else if (isVendWth(tx)) {
+        cVendAmt += parseFloat(tx.vw_debit) || parseFloat(tx.net_amount) || parseFloat(tx.gross_amount) || 0;
+      } else if (isEarnWth(tx)) {
+        cEarnAmt += parseFloat(tx.net_amount) || parseFloat(tx.gross_amount) || parseFloat(tx.ew_debit) || 0;
+      } else {
+        cMainAmt += parseFloat(tx.net_amount) || parseFloat(tx.gross_amount) || parseFloat(tx.ew_debit) || 0;
+      }
+    }
+
+    return {
+      pendingMainWithdrawals: pMain,
+      pendingMainAmount: pMainAmt,
+      completedMainAmount: cMainAmt,
+      pendingVendorWithdrawals: pVend,
+      pendingVendorAmount: pVendAmt,
+      completedVendorAmount: cVendAmt,
+      pendingEarningWithdrawals: pEarn,
+      pendingEarningAmount: pEarnAmt,
+      completedEarningAmount: cEarnAmt,
+      pendingProductLevelWithdrawals: pProd,
+      pendingProductLevelAmount: pProdAmt,
+      completedProductLevelAmount: cProdAmt,
+    };
+  }, [pendingWithdrawals, approvedWithdrawals]);
 
   if (isLoading) {
     return (

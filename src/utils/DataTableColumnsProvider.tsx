@@ -119,6 +119,29 @@ export const formatVendorCode = (id: any, code?: any): string => {
   return idStr;
 };
 
+/**
+ * Formats a row's vendor display as "User Name (member_code)" with safe fallbacks.
+ */
+export const formatVendorNameAndCode = (row: any): string => {
+  const name = String(
+    row?.memberDetails?.Name ||
+      row?.memberDetails?.name ||
+      row?.member_name ||
+      row?.memberName ||
+      row?.Name ||
+      row?.name ||
+      ""
+  ).trim();
+  const code = formatVendorCode(
+    row?.member_id || row?.Member_id || row?.memberId,
+    row?.memberDetails?.member_code || row?.member_code || row?.memberCode
+  );
+  if (name && name !== "-") {
+    return code && code !== "N/A" ? `${name} (${code})` : name;
+  }
+  return code && code !== "N/A" ? code : "-";
+};
+
 export const getUserDashboardTableColumns = () => [
   {
     selector: (row: any) => row.title,
@@ -600,9 +623,10 @@ export const getAdminDashboardTableColumns: any = () => [
   },
   {
     name: "Vendor",
-    selector: (row: any) => row.Name || row.Member || "-",
+    selector: (row: any) => (row.Name || row.name ? formatVendorNameAndCode(row) : row.Member || "-"),
     center: true,
     sortable: true,
+    wrap: true,
   },
   {
     name: "Package Amount",
@@ -1176,13 +1200,13 @@ export const getAdminPageTransactionColumns = () => [
   },
   {
     name: "Vendor",
-    selector: (row: any) => row.member_code || row.member_id || "-",
+    selector: (row: any) => formatVendorNameAndCode(row),
     sortable: true,
-    minWidth: "150px",
+    minWidth: "200px",
     wrap: true,
     cell: (row: any) => (
       <span style={{ fontWeight: 800, color: "#0284c7", fontSize: "13px", whiteSpace: "normal", wordBreak: "break-word" }}>
-        {row.member_code || row.member_id || "-"}
+        {formatVendorNameAndCode(row)}
       </span>
     ),
   },
@@ -1327,13 +1351,13 @@ export const getRequestColumns = (approveTrasaction: (id: any) => void) => [
   },
   {
     name: "Vendor",
-    selector: (row: any) => row.member_id || "-",
+    selector: (row: any) => formatVendorNameAndCode(row),
     sortable: true,
-    minWidth: "150px",
+    minWidth: "200px",
     wrap: true,
     cell: (row: any) => (
       <span style={{ fontWeight: 800, color: "#0284c7", fontSize: "13px", whiteSpace: "normal", wordBreak: "break-word" }}>
-        {row.member_id || "-"}
+        {formatVendorNameAndCode(row)}
       </span>
     ),
   },
@@ -1427,13 +1451,13 @@ export const getProccessedColumns = () => [
   },
   {
     name: "Vendor",
-    selector: (row: any) => row.member_id || "-",
+    selector: (row: any) => formatVendorNameAndCode(row),
     sortable: true,
-    minWidth: "150px",
+    minWidth: "200px",
     wrap: true,
     cell: (row: any) => (
       <span style={{ fontWeight: 800, color: "#0284c7", fontSize: "13px", whiteSpace: "normal", wordBreak: "break-word" }}>
-        {row.member_id || "-"}
+        {formatVendorNameAndCode(row)}
       </span>
     ),
   },
@@ -1716,13 +1740,13 @@ export const getAdminLevelBonusColumns = () => [
     ),
   },
   {
-    name: "Sponsor / Upline ID",
-    selector: (row: any) => row.member_id || "-",
+    name: "Sponsor / Upline Code",
+    selector: (row: any) => row.member_code || formatVendorCode(row.member_id),
     sortable: true,
     minWidth: "140px",
     cell: (row: any) => (
       <span style={{ fontWeight: 600, color: "#002970", fontSize: "12px", fontFamily: "monospace" }}>
-        {row.member_id || "-"}
+        {row.member_code || formatVendorCode(row.member_id)}
       </span>
     ),
   },
@@ -1819,13 +1843,13 @@ export const getAdminDailyIncentiveColumns = () => [
     ),
   },
   {
-    name: "Vendor ID",
-    selector: (row: any) => row.member_id || "-",
+    name: "Vendor Code",
+    selector: (row: any) => row.member_code || formatVendorCode(row.member_id),
     sortable: true,
     minWidth: "130px",
     cell: (row: any) => (
       <span style={{ fontWeight: 600, color: "#002970", fontSize: "12px", fontFamily: "monospace" }}>
-        {row.member_id || "-"}
+        {row.member_code || formatVendorCode(row.member_id)}
       </span>
     ),
   },
@@ -2037,8 +2061,15 @@ export const getWithdrawPendingColumns = (onRepay: (transaction: any) => void) =
   },
   {
     name: 'Vendor',
-    selector: (row: any) => row.member_id || '-',
+    selector: (row: any) => formatVendorNameAndCode(row),
     sortable: true,
+    minWidth: '180px',
+    wrap: true,
+    cell: (row: any) => (
+      <span style={{ fontWeight: 700, color: '#0284c7', fontSize: '13px', whiteSpace: 'normal', wordBreak: 'break-word' }}>
+        {formatVendorNameAndCode(row)}
+      </span>
+    ),
   },
   {
     name: 'Mobile No.',

@@ -219,6 +219,11 @@ const PayoutTable = ({
       result = result.filter((row: any) => {
         return (
           String(row.member_id || '').toLowerCase().includes(q) ||
+          String(row.member_code || '').toLowerCase().includes(q) ||
+          String(row.Name || '').toLowerCase().includes(q) ||
+          String(row.memberDetails?.Name || '').toLowerCase().includes(q) ||
+          String(row.memberDetails?.name || '').toLowerCase().includes(q) ||
+          String(row.memberDetails?.member_code || '').toLowerCase().includes(q) ||
           String(row.transaction_id || '').toLowerCase().includes(q) ||
           String(row.memberDetails?.mobileno || '').toLowerCase().includes(q) ||
           String(row.memberDetails?.account_number || '').toLowerCase().includes(q)
@@ -420,10 +425,12 @@ export const Requests = ({
     };
   }, [withdrawalRequests]);
 
+  const columns = useMemo(() => getRequestColumns(approveTransaction), [approveTransaction]);
+
   return (
     <PayoutTable
       data={withdrawalRequests}
-      columns={getRequestColumns(approveTransaction)}
+      columns={columns}
       tabTitle={tabTitle}
       loading={isFetching || isPending}
       walletFilter={walletFilter}
@@ -497,10 +504,12 @@ export const Proccessed = ({
     };
   }, [filteredData]);
 
+  const columns = useMemo(() => getProccessedColumns(), []);
+
   return (
     <PayoutTable
       data={filteredData}
-      columns={getProccessedColumns()}
+      columns={columns}
       tabTitle={tabTitle}
       loading={isFetching}
       walletFilter={walletFilter}

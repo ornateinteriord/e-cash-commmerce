@@ -19,4 +19,20 @@ export default defineConfig({
   optimizeDeps: {
     include: ["react", "react-dom", "@tanstack/react-query", "react-router-dom"],
   },
+  build: {
+    rollupOptions: {
+      output: {
+        manualChunks: {
+          "vendor-react": ["react", "react-dom", "react-router-dom", "@tanstack/react-query", "axios"],
+          "vendor-mui": ["@mui/material", "@mui/icons-material", "@mui/lab", "@emotion/react", "@emotion/styled"],
+          "vendor-motion": ["framer-motion"],
+          "vendor-table": ["react-data-table-component", "styled-components"],
+          "vendor-firebase": ["firebase/app", "firebase/auth"],
+          "vendor-xlsx": ["xlsx-js-style"],
+          "vendor-emoji": ["emoji-picker-react"],
+          "vendor-socket": ["socket.io-client"],
+        },
+      },
+    },
+  },
 })

@@ -856,7 +856,7 @@ export const useGetPendingWithdrawals = () => {
   return useQuery({
     queryKey: ["withdrawals", "pending"],
     queryFn: async () => {
-      const response = await get("/user/trasactions/Pending");
+      const response = await get("/user/trasactions/Pending?type=withdrawal");
       if (response.success) {
         return response.data;
       } else {
@@ -870,7 +870,7 @@ export const useGetApprovedWithdrawals = () => {
   return useQuery({
     queryKey: ["withdrawals", "completed"],
     queryFn: async () => {
-      const response = await get("/user/trasactions/Completed");
+      const response = await get("/user/trasactions/Completed?type=withdrawal");
       if (response.success) {
         return response.data;
       } else {
