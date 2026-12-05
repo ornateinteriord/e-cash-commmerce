@@ -7,7 +7,7 @@ import { DASHBOARD_CUTSOM_STYLE, getProccessedColumns, getRequestColumns } from 
 import { useApproveWithdrawal, useGetApprovedWithdrawals, useGetPendingWithdrawals } from '../../../api/Memeber';
 import { useGetCombinedPayouts, useProcessCombinedPayout } from '../../../api/Admin';
 import { getFormattedDate } from '../../../utils/common';
-// import CombinedPayoutDialog from './CombinedPayoutDialog';
+import CombinedPayoutDialog from './CombinedPayoutDialog';
 import AccountBalanceWalletIcon from '@mui/icons-material/AccountBalanceWallet';
 import StorefrontIcon from '@mui/icons-material/Storefront';
 import Inventory2Icon from '@mui/icons-material/Inventory2';
@@ -71,7 +71,7 @@ const isMainWalletWithdrawal = (tx: any): boolean => {
 const Payout = () => {
   const location = useLocation();
   const [value, setValue] = useState(0);
-  // const [combinedDialogOpen, setCombinedDialogOpen] = useState(false);
+  const [combinedDialogOpen, setCombinedDialogOpen] = useState(false);
 
   // Initialize wallet filter from query params if passed (e.g., ?wallet=VENDOR)
   const initialWalletFilter: WalletFilterType = useMemo(() => {
@@ -91,7 +91,7 @@ const Payout = () => {
   };
 
   return (
-    <Box sx={{ p: { xs: 2, md: 3 }, pt: { xs: 5, sm: 10, md: 10 }, bgcolor: '#FFFFFF', minHeight: '100vh' }}>
+    <Box sx={{ p: { xs: 1.5, sm: 2, md: 3 }, pt: { xs: 2, sm: 4, md: 10 }, bgcolor: '#FFFFFF', minHeight: '100dvh' }}>
       <Box sx={{ mb: 3, display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: 1.5 }}>
         <Typography
           variant="h4"
@@ -104,7 +104,6 @@ const Payout = () => {
         >
           Withdrawal Requests & Payouts
         </Typography>
-        {/* Temporarily hidden until requested
         <Button
           variant="contained"
           startIcon={<CallSplitIcon />}
@@ -122,15 +121,12 @@ const Payout = () => {
         >
           Combined Multi-Wallet Payout
         </Button>
-        */}
       </Box>
 
-      {/*
       <CombinedPayoutDialog
         open={combinedDialogOpen}
         onClose={() => setCombinedDialogOpen(false)}
       />
-      */}
 
       <Card sx={{ bgcolor: '#FFFFFF', borderRadius: '20px', border: '1.5px solid #E2E8F0', boxShadow: '0 4px 20px rgba(0, 0, 0, 0.05)' }}>
         <CardContent sx={{ p: { xs: 2, md: 3 } }}>
@@ -241,17 +237,18 @@ const PayoutTable = ({
         <Typography variant="caption" sx={{ color: '#64748B', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.5px', display: 'block', mb: 1.2 }}>
           Filter By Dedicated Wallet:
         </Typography>
-        <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1.5} flexWrap="wrap" useFlexGap>
+        <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap>
           <Chip
-            icon={<AppsIcon style={{ fontSize: 18, color: walletFilter === 'ALL' ? '#FFFFFF' : '#64748B' }} />}
+            icon={<AppsIcon style={{ fontSize: 16, color: walletFilter === 'ALL' ? '#FFFFFF' : '#64748B' }} />}
             label={`All Wallets (${walletCounts.all})`}
             clickable
             onClick={() => setWalletFilter('ALL')}
             sx={{
               fontWeight: 800,
-              fontSize: '0.85rem',
-              p: 1.5,
-              borderRadius: '12px',
+              fontSize: { xs: '0.78rem', sm: '0.85rem' },
+              height: { xs: 34, sm: 38 },
+              px: { xs: 0.5, sm: 1 },
+              borderRadius: '10px',
               bgcolor: walletFilter === 'ALL' ? '#0F172A' : '#F1F5F9',
               color: walletFilter === 'ALL' ? '#FFFFFF' : '#0F172A',
               border: walletFilter === 'ALL' ? '1.5px solid #0F172A' : '1.5px solid #E2E8F0',
@@ -260,15 +257,16 @@ const PayoutTable = ({
           />
 
           <Chip
-            icon={<AccountBalanceWalletIcon style={{ fontSize: 18, color: walletFilter === 'MAIN' ? '#FFFFFF' : '#10B981' }} />}
+            icon={<AccountBalanceWalletIcon style={{ fontSize: 16, color: walletFilter === 'MAIN' ? '#FFFFFF' : '#10B981' }} />}
             label={`First / Deposit Wallet (${walletCounts.main})`}
             clickable
             onClick={() => setWalletFilter('MAIN')}
             sx={{
               fontWeight: 800,
-              fontSize: '0.85rem',
-              p: 1.5,
-              borderRadius: '12px',
+              fontSize: { xs: '0.78rem', sm: '0.85rem' },
+              height: { xs: 34, sm: 38 },
+              px: { xs: 0.5, sm: 1 },
+              borderRadius: '10px',
               bgcolor: walletFilter === 'MAIN' ? '#10B981' : '#ECFDF5',
               color: walletFilter === 'MAIN' ? '#FFFFFF' : '#065F46',
               border: walletFilter === 'MAIN' ? '1.5px solid #10B981' : '1.5px solid #A7F3D0',
@@ -277,15 +275,16 @@ const PayoutTable = ({
           />
 
           <Chip
-            icon={<StorefrontIcon style={{ fontSize: 18, color: walletFilter === 'VENDOR' ? '#FFFFFF' : '#FE8001' }} />}
+            icon={<StorefrontIcon style={{ fontSize: 16, color: walletFilter === 'VENDOR' ? '#FFFFFF' : '#FE8001' }} />}
             label={`Sale Value Wallet (${walletCounts.vendor})`}
             clickable
             onClick={() => setWalletFilter('VENDOR')}
             sx={{
               fontWeight: 800,
-              fontSize: '0.85rem',
-              p: 1.5,
-              borderRadius: '12px',
+              fontSize: { xs: '0.78rem', sm: '0.85rem' },
+              height: { xs: 34, sm: 38 },
+              px: { xs: 0.5, sm: 1 },
+              borderRadius: '10px',
               bgcolor: walletFilter === 'VENDOR' ? '#FE8001' : '#FFF7ED',
               color: walletFilter === 'VENDOR' ? '#FFFFFF' : '#C2410C',
               border: walletFilter === 'VENDOR' ? '1.5px solid #FE8001' : '1.5px solid #FFEDD5',
@@ -294,15 +293,16 @@ const PayoutTable = ({
           />
 
           <Chip
-            icon={<MonetizationOnIcon style={{ fontSize: 18, color: walletFilter === 'EARNING' ? '#FFFFFF' : '#059669' }} />}
+            icon={<MonetizationOnIcon style={{ fontSize: 16, color: walletFilter === 'EARNING' ? '#FFFFFF' : '#059669' }} />}
             label={`Earning Wallet (${walletCounts.earning})`}
             clickable
             onClick={() => setWalletFilter('EARNING')}
             sx={{
               fontWeight: 800,
-              fontSize: '0.85rem',
-              p: 1.5,
-              borderRadius: '12px',
+              fontSize: { xs: '0.78rem', sm: '0.85rem' },
+              height: { xs: 34, sm: 38 },
+              px: { xs: 0.5, sm: 1 },
+              borderRadius: '10px',
               bgcolor: walletFilter === 'EARNING' ? '#059669' : '#ECFDF5',
               color: walletFilter === 'EARNING' ? '#FFFFFF' : '#065F46',
               border: walletFilter === 'EARNING' ? '1.5px solid #059669' : '1.5px solid #A7F3D0',
@@ -311,15 +311,16 @@ const PayoutTable = ({
           />
 
           <Chip
-            icon={<Inventory2Icon style={{ fontSize: 18, color: walletFilter === 'PRODUCT_LEVEL' ? '#FFFFFF' : '#0284C7' }} />}
+            icon={<Inventory2Icon style={{ fontSize: 16, color: walletFilter === 'PRODUCT_LEVEL' ? '#FFFFFF' : '#0284C7' }} />}
             label={`Product Level Wallet (${walletCounts.productLevel})`}
             clickable
             onClick={() => setWalletFilter('PRODUCT_LEVEL')}
             sx={{
               fontWeight: 800,
-              fontSize: '0.85rem',
-              p: 1.5,
-              borderRadius: '12px',
+              fontSize: { xs: '0.78rem', sm: '0.85rem' },
+              height: { xs: 34, sm: 38 },
+              px: { xs: 0.5, sm: 1 },
+              borderRadius: '10px',
               bgcolor: walletFilter === 'PRODUCT_LEVEL' ? '#0284C7' : '#F0F9FF',
               color: walletFilter === 'PRODUCT_LEVEL' ? '#FFFFFF' : '#0369A1',
               border: walletFilter === 'PRODUCT_LEVEL' ? '1.5px solid #0284C7' : '1.5px solid #BAE6FD',
@@ -353,21 +354,23 @@ const PayoutTable = ({
           placeholder="Search by vendor, mobile, A/C..."
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          sx={{ minWidth: 260, bgcolor: '#FFFFFF' }}
+          sx={{ width: { xs: '100%', sm: 260 }, bgcolor: '#FFFFFF' }}
         />
       </Box>
 
-      <DataTable
-        columns={columns}
-        data={filteredData}
-        pagination
-        customStyles={DASHBOARD_CUTSOM_STYLE}
-        paginationPerPage={25}
-        progressPending={loading}
-        paginationComponentOptions={{ noRowsPerPage: true }}
-        highlightOnHover
-        noDataComponent={<div style={{ padding: '2rem', color: '#64748B', fontWeight: 600 }}>No withdrawal requests found for this wallet.</div>}
-      />
+      <Box sx={{ width: '100%', overflowX: 'auto', WebkitOverflowScrolling: 'touch' }}>
+        <DataTable
+          columns={columns}
+          data={filteredData}
+          pagination
+          customStyles={DASHBOARD_CUTSOM_STYLE}
+          paginationPerPage={25}
+          progressPending={loading}
+          paginationComponentOptions={{ noRowsPerPage: true }}
+          highlightOnHover
+          noDataComponent={<div style={{ padding: '2rem', color: '#64748B', fontWeight: 600 }}>No withdrawal requests found for this wallet.</div>}
+        />
+      </Box>
     </>
   );
 };
@@ -715,21 +718,23 @@ const CombinedPayoutsTab = () => {
           </Stack>
         )
       ) : (
-        <DataTable
-          columns={columns}
-          data={filteredBatches}
-          customStyles={DASHBOARD_CUTSOM_STYLE}
-          progressPending={isLoading}
-          pagination
-          paginationPerPage={25}
-          highlightOnHover
-          responsive
-          noDataComponent={
-            <Typography variant="body2" sx={{ py: 4, color: '#64748b' }}>
-              No combined multi-wallet payouts found yet.
-            </Typography>
-          }
-        />
+        <Box sx={{ width: '100%', overflowX: 'auto', WebkitOverflowScrolling: 'touch' }}>
+          <DataTable
+            columns={columns}
+            data={filteredBatches}
+            customStyles={DASHBOARD_CUTSOM_STYLE}
+            progressPending={isLoading}
+            pagination
+            paginationPerPage={25}
+            highlightOnHover
+            responsive
+            noDataComponent={
+              <Typography variant="body2" sx={{ py: 4, color: '#64748b' }}>
+                No combined multi-wallet payouts found yet.
+              </Typography>
+            }
+          />
+        </Box>
       )}
     </Box>
   );

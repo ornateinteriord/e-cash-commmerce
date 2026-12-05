@@ -172,7 +172,7 @@ const ExportableTable: React.FC<ExportableTableProps> = ({
           </Button>
         </Box>
 
-        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, width: { xs: '100%', sm: 'auto' } }}>
           <Typography variant="body2" sx={{ color: '#666', minWidth: 'fit-content' }}>
             Search:
           </Typography>
@@ -182,7 +182,8 @@ const ExportableTable: React.FC<ExportableTableProps> = ({
             onChange={handleSearchChange}
             placeholder="Search..."
             sx={{
-              minWidth: 200,
+              flex: { xs: 1, sm: 'none' },
+              width: { xs: '100%', sm: 200 },
               '& .MuiOutlinedInput-root': {
                 '&:hover fieldset': {
                   borderColor: '#FFD700',
@@ -204,21 +205,23 @@ const ExportableTable: React.FC<ExportableTableProps> = ({
         </Box>
       </Box>
 
-      <DataTable
-        columns={columns}
-        data={data}
-        pagination
-        customStyles={customStyles}
-        paginationPerPage={paginationPerPage}
-        paginationComponentOptions={{ noRowsPerPage: true }}
-        progressPending={isLoading}
-        progressComponent={
-          <CircularProgress size="4rem" sx={{ color: "#FFD700" }} />
-        }
-        highlightOnHover
-        pointerOnHover
-        noDataComponent={<div>No data available</div>}
-      />
+      <Box sx={{ width: '100%', overflowX: 'auto', WebkitOverflowScrolling: 'touch' }}>
+        <DataTable
+          columns={columns}
+          data={data}
+          pagination
+          customStyles={customStyles}
+          paginationPerPage={paginationPerPage}
+          paginationComponentOptions={{ noRowsPerPage: true }}
+          progressPending={isLoading}
+          progressComponent={
+            <CircularProgress size="4rem" sx={{ color: "#FFD700" }} />
+          }
+          highlightOnHover
+          pointerOnHover
+          noDataComponent={<div>No data available</div>}
+        />
+      </Box>
     </Box>
   );
 };

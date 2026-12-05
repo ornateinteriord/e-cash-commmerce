@@ -47,9 +47,9 @@ const ReferralBonus = () => {
         id: transaction._id || transaction.transaction_id,
         date: transaction.transaction_date,
         payoutLevel: payoutLvl,
-        memberName: transaction.related_member_name || 'N/A',
-        memberId: transaction.related_member_code || transaction.related_member_id || 'N/A',
-        memberCode: transaction.related_member_code || transaction.related_member_id || 'N/A',
+        memberName: transaction.related_member_name || transaction.Name || 'N/A',
+        memberId: transaction.related_member_code || transaction.related_member_id || transaction.member_code || 'N/A',
+        memberCode: transaction.related_member_code || transaction.related_member_id || transaction.member_code || 'N/A',
         amount: `${((parseFloat(transaction.vw_credit) || 0) + (parseFloat(transaction.ew_credit) || 0) + (parseFloat(transaction.uw_credit) || 0) + (parseFloat(transaction.fd_credit) || 0) + (parseFloat(transaction.pw_credit) || 0) || (parseFloat(transaction.amount) || 0) || (parseFloat(transaction.gross_amount) || 0) || (parseFloat(transaction.net_amount) || 0)).toFixed(2)}`,
         description: transaction.description,
         transactionType: transaction.transaction_type
@@ -75,9 +75,10 @@ const ReferralBonus = () => {
   }
 
   return (
-    <Card sx={{ margin: '2rem', mt: 10 }}>
+    <Card sx={{ m: { xs: 1.5, sm: 2.5, md: '2rem' }, mt: { xs: 2, sm: 4, md: 10 } }}>
       <CardContent>
         <div style={{ marginBottom: "1rem", color: "#000", fontWeight: "bold", fontSize: "1.25rem"     }}>List of Referral Benefits ({referralBonusData.length})</div>
+          <div style={{ width: '100%', overflowX: 'auto', WebkitOverflowScrolling: 'touch' }}>
           <DataTable
               columns={getLevelBenifitsColumns()}
               data={referralBonusData}
@@ -99,6 +100,7 @@ const ReferralBonus = () => {
                 </div>
               }
             />
+          </div>
       </CardContent>
     </Card>
   );

@@ -86,16 +86,17 @@ const LoanTransaction = () => {
 
   if (isLoading) {
     return (
-      <Card sx={{ margin: "1rem", mt: 10, textAlign: "center", p: 3 }}>
+      <Card sx={{ m: { xs: 1.5, sm: 2 }, mt: { xs: 2, sm: 4, md: 10 }, textAlign: "center", p: 3 }}>
         <CircularProgress size={"4rem"} sx={{ color: "#0a2558" }} />
       </Card>
     );
   }
 
   return (
-    <Card sx={{ margin: "1rem", mt: 10 }}>
+    <Card sx={{ m: { xs: 1.5, sm: 2 }, mt: { xs: 2, sm: 4, md: 10 } }}>
       <CardContent>
         <div style={{ marginBottom: "1rem", color: "#000", fontWeight: "bold", fontSize: "1.25rem"     }}>Loan Transactions ({filteredData.length})</div>
+          <div style={{ width: '100%', overflowX: 'auto', WebkitOverflowScrolling: 'touch' }}>
           <DataTable
               columns={getTransactionColumns()}
               data={filteredData}
@@ -110,10 +111,12 @@ const LoanTransaction = () => {
               subHeaderComponent={
                 <Box sx={{
                   display: 'flex',
+                  flexDirection: { xs: 'column', sm: 'row' },
                   justifyContent: 'space-between',
-                  alignItems: 'center',
+                  alignItems: { xs: 'stretch', sm: 'center' },
+                  gap: 1.5,
                   width: '100%',
-                  p: 1
+                  p: { xs: 0.5, sm: 1 }
                 }}>
                   <Typography variant="body2" color="textSecondary">
                     Showing {filteredData.length} loan transactions (excluding Approved status)
@@ -124,11 +127,12 @@ const LoanTransaction = () => {
                     size="small"
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
-                    sx={{ minWidth: 250 }}
+                    sx={{ width: { xs: '100%', sm: 250 } }}
                   />
                 </Box>
               }
             />
+          </div>
       </CardContent>
     </Card>
   );

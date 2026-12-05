@@ -33,13 +33,13 @@ const Activate: React.FC = () => {
   };
 
   return (
-    <Card sx={{ margin: '2rem', mt: 10, boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)' }}>
+    <Card sx={{ m: { xs: 1.5, sm: 2.5, md: '2rem' }, mt: { xs: 2, sm: 4, md: 10 }, boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)' }}>
       <CardContent>
         <div>
           <div style={{ marginBottom: "1rem", color: "#000", fontWeight: "bold", fontSize: "1.25rem", display: "flex", alignItems: "center", gap: "8px"     }}>
             Activate Details
           </div>
-          <div style={{ padding: "0 1rem 1rem 1rem" }}>
+          <div style={{ padding: "0 0.25rem 1rem 0.25rem" }}>
             <form style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
               <TextField
                 label="Member Code"

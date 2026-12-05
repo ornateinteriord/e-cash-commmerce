@@ -55,7 +55,11 @@ const MobileBottomNav: React.FC = () => {
   // Sync state with current path
   React.useEffect(() => {
     if (location.pathname.includes('/user/dashboard')) setValue('/user/dashboard');
-    else if (location.search.includes('type=credits') || location.search.includes('type=Credits')) setValue('/user/transactions?type=credits');
+    else if (
+      location.search.includes('type=credits') ||
+      location.search.includes('type=Credits') ||
+      location.pathname.includes('wallet')
+    ) setValue('/user/transactions?type=credits');
     else if (location.pathname.includes('/user/new-subscription')) setValue(canShowReinvest ? 're-topup' : '');
     else if (location.pathname.includes('/user/account/profile')) setValue('/user/account/profile');
     else setValue('');
@@ -73,7 +77,11 @@ const MobileBottomNav: React.FC = () => {
           right: 0,
           zIndex: 1000,
           borderTop: '1px solid #E2E8F0',
-          boxShadow: '0 -4px 16px rgba(0, 186, 242, 0.08)'
+          bgcolor: 'rgba(255, 255, 255, 0.96)',
+          backdropFilter: 'blur(12px)',
+          WebkitBackdropFilter: 'blur(12px)',
+          paddingBottom: 'env(safe-area-inset-bottom, 0px)',
+          boxShadow: '0 -4px 18px rgba(31, 51, 59, 0.08)'
         }}
         elevation={3}
       >
@@ -89,8 +97,8 @@ const MobileBottomNav: React.FC = () => {
             navigate(newValue);
           }}
           sx={{
-            height: 68,
-            backgroundColor: '#ffffff',
+            height: 66,
+            backgroundColor: 'transparent',
             '& .MuiBottomNavigationAction-root': {
               color: '#94A3B8',
               minWidth: 0,
@@ -118,7 +126,7 @@ const MobileBottomNav: React.FC = () => {
                 alignItems: 'center',
                 justifyContent: 'center',
                 mb: 0.3,
-                boxShadow: '0 2px 8px rgba(0, 186, 242, 0.35)',
+                boxShadow: '0 2px 8px rgba(254, 128, 1, 0.35)',
               }
             }
           }}
@@ -153,8 +161,7 @@ const MobileBottomNav: React.FC = () => {
         <ReTopupDialog open={reTopupOpen} onClose={() => setReTopupOpen(false)} />
       )} */}
 
-      {/* Spacer to prevent content from being hidden behind nav — Skip on Chat page */}
-      {!location.pathname.includes('/user/chat') && <Box sx={{ height: 68 }} />}
+      {/* Spacer handled cleanly via content-wrapper paddingBottom + safe-area inset */}
     </Box>
   );
 };

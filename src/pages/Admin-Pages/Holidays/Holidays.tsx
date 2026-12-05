@@ -85,24 +85,26 @@ const Holidays = () => {
                 <TextField
                   size="small"
                   placeholder="Search..."
-                  sx={{ minWidth: 200 }}
+                  sx={{ width: { xs: '100%', sm: 220 } }}
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                 />
               </div>
-              <DataTable
-                columns={getHolidaysColumns()}
-                data={filteredData}
-                pagination
-                progressPending={isLoading || updateHoliday.isPending}
-                progressComponent={
-                  <CircularProgress size={"4rem"} sx={{ color: "#0a2558" }} />
-                }
-                customStyles={DASHBOARD_CUTSOM_STYLE}
-                paginationPerPage={25}
-                paginationRowsPerPageOptions={[25, 50, 100]}
-                highlightOnHover
-              />
+              <div style={{ width: '100%', overflowX: 'auto', WebkitOverflowScrolling: 'touch' }}>
+                <DataTable
+                  columns={getHolidaysColumns()}
+                  data={filteredData}
+                  pagination
+                  progressPending={isLoading || updateHoliday.isPending}
+                  progressComponent={
+                    <CircularProgress size={"4rem"} sx={{ color: "#0a2558" }} />
+                  }
+                  customStyles={DASHBOARD_CUTSOM_STYLE}
+                  paginationPerPage={25}
+                  paginationRowsPerPageOptions={[25, 50, 100]}
+                  highlightOnHover
+                />
+              </div>
         </CardContent>
       </Card>
 

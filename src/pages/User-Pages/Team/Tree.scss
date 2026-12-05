@@ -80,17 +80,24 @@
   }
 }
 
-@media (max-width: 480px) {
+@media (max-width: 768px) {
+  .tree-container {
+    padding: 1rem;
+    gap: 28px;
+  }
+
   .sponsor-popup-container {
     display: flex;
     justify-content: center;
     align-items: center;
     width: 100%;
-
   }
 
   .sponsor-popup {
-    min-width: 250px;
+    min-width: 0;
+    width: 100%;
+    max-width: 100%;
+    height: auto;
     padding: 10px;
     border-radius: 8px;
   }
@@ -103,6 +110,7 @@
     gap: 16px;
     padding: 10px;
     max-width: 100%;
+    -webkit-overflow-scrolling: touch;
     -ms-overflow-style: none;
     scrollbar-width: none;
   }

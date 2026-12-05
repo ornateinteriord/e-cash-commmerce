@@ -142,6 +142,38 @@ export const formatVendorNameAndCode = (row: any): string => {
   return code && code !== "N/A" ? code : "-";
 };
 
+/**
+ * Formats source/related vendor display as "Vendor Name (vendor_code)" for user income & wallet tables.
+ */
+export const formatSourceVendorNameAndCode = (row: any): string => {
+  const relName = String(
+    row?.related_member_name ||
+      row?.from_member_name ||
+      row?.sender_name ||
+      row?.memberName ||
+      row?.Name ||
+      row?.name ||
+      ""
+  ).trim();
+  const relCode = formatVendorCode(
+    row?.related_member_id ||
+      row?.from_member_id ||
+      row?.sender_id ||
+      row?.memberId ||
+      row?.member_id ||
+      row?.Member_id,
+    row?.related_member_code ||
+      row?.from_member_code ||
+      row?.sender_code ||
+      row?.memberCode ||
+      row?.member_code
+  );
+  if (relName && relName !== "-" && relName !== "N/A") {
+    return relCode && relCode !== "N/A" ? `${relName} (${relCode})` : relName;
+  }
+  return relCode && relCode !== "N/A" ? relCode : "-";
+};
+
 export const getUserDashboardTableColumns = () => [
   {
     selector: (row: any) => row.title,
@@ -267,9 +299,10 @@ export const getDirectColumns = () => [
     sortable: true,
   },
   {
-    name: "Vendor",
-    selector: (row: any) => `${row.Name} - ${row.Member_id}`,
+    name: "Vendor Name (ID)",
+    selector: (row: any) => `${row.Name || "-"} (${row.member_code || row.Member_id || "-"})`,
     sortable: true,
+    minWidth: "180px",
   },
   {
     name: "Mobile No",
@@ -283,8 +316,9 @@ export const getDirectColumns = () => [
   },
   {
     name: "Sponsor",
-    selector: (row: any) => `${row.Sponsor_name} - ${row.Sponsor_code}`,
+    selector: (row: any) => `${row.Sponsor_name || "-"} (${row.Sponsor_code || "-"})`,
     sortable: true,
+    minWidth: "170px",
   },
 ];
 
@@ -308,8 +342,15 @@ export const getLevelBenifitsColumns = () => [
   },
   {
     name: "Vendor Name (Code)",
-    selector: (row: any) => `${row.memberName || "N/A"} (${row.memberCode || row.memberId || "N/A"})`,
+    selector: (row: any) => formatSourceVendorNameAndCode(row),
     sortable: true,
+    minWidth: "185px",
+    wrap: true,
+    cell: (row: any) => (
+      <span style={{ fontWeight: 700, color: "#0284c7", fontSize: "0.84rem" }}>
+        {formatSourceVendorNameAndCode(row)}
+      </span>
+    ),
   },
   {
     name: "Amount",
@@ -342,6 +383,18 @@ export const getDailyPayoutColumns = () => [
     name: "Date",
     selector: (row: any) => getFormattedDate(row.transaction_date || row.date),
     sortable: true,
+  },
+  {
+    name: "Vendor Name (ID)",
+    selector: (row: any) => formatSourceVendorNameAndCode(row),
+    sortable: true,
+    minWidth: "185px",
+    wrap: true,
+    cell: (row: any) => (
+      <span style={{ fontWeight: 700, color: "#0284c7", fontSize: "0.84rem" }}>
+        {formatSourceVendorNameAndCode(row)}
+      </span>
+    ),
   },
   {
     name: "Description",
@@ -384,6 +437,18 @@ export const getTransactionColumns = () => [
     selector: (row: any) => getFormattedDate(row.transaction_date || row.createdAt),
     sortable: true,
     width: "120px"
+  },
+  {
+    name: "Vendor Name (ID)",
+    selector: (row: any) => formatSourceVendorNameAndCode(row),
+    sortable: true,
+    minWidth: "180px",
+    wrap: true,
+    cell: (row: any) => (
+      <span style={{ fontWeight: 700, color: "#0284c7", fontSize: "0.83rem" }}>
+        {formatSourceVendorNameAndCode(row)}
+      </span>
+    ),
   },
   {
     name: "Type",
@@ -554,9 +619,23 @@ export const getWalletColumns = () => [
     name: "Transaction ID",
     selector: (row: any) => row.tx_no || row.transaction_id || "-",
     sortable: true,
+    minWidth: "215px",
+    wrap: true,
     cell: (row: any) => (
-      <span style={{ fontFamily: 'monospace', fontSize: '0.78rem', color: '#64748B' }}>
+      <span style={{ fontFamily: 'monospace', fontSize: '0.78rem', color: '#64748B', wordBreak: 'break-all', overflowWrap: 'anywhere', display: 'block' }}>
         {row.tx_no || row.transaction_id || "-"}
+      </span>
+    )
+  },
+  {
+    name: "Vendor Name (ID)",
+    selector: (row: any) => formatSourceVendorNameAndCode(row),
+    sortable: true,
+    minWidth: "180px",
+    wrap: true,
+    cell: (row: any) => (
+      <span style={{ fontWeight: 700, color: '#0284C7', fontSize: '0.83rem' }}>
+        {formatSourceVendorNameAndCode(row)}
       </span>
     )
   },
@@ -867,17 +946,22 @@ export const getPermissionsColumns = (
     },
     {
       name: "Action",
+      minWidth: "120px",
+      center: true,
       cell: (row: any) => (
         <Button
           onClick={() => handleToggleStatus(row.Member_id, row.upgrade_status || row.status)}
           disabled={isUpdating}
           variant="contained"
+          size="small"
           sx={{
             backgroundColor: (row.upgrade_status === 'Active' || row.status === 'active') ? '#fa5252' : '#51cf66',
             "&:hover": { backgroundColor: (row.upgrade_status === 'Active' || row.status === 'active') ? '#e03131' : '#40c057' },
             color: "#fff",
-            padding: "2px 10px",
-            minWidth: "100px",
+            px: 1.5,
+            py: 0.5,
+            minWidth: "96px",
+            whiteSpace: "nowrap",
             textTransform: "capitalize"
           }}
         >
@@ -994,24 +1078,28 @@ export const getPendingMembersColumns = (
     },
     {
       name: "Action",
+      minWidth: "130px",
       omit: false,
       cell: (row: any) =>
         row.status.toLowerCase() === "inactive" ? (
-          <div style={{ color: "red", fontWeight: 500 }}>
+          <div style={{ color: "red", fontWeight: 500, whiteSpace: "nowrap" }}>
             Cannot Activate
           </div>
         ) : row.status.toLowerCase() === "active" ? (
-          <div style={{ color: "green", fontWeight: 500 }}>Activated</div>
+          <div style={{ color: "green", fontWeight: 500, whiteSpace: "nowrap" }}>Activated</div>
         ) : (
           <Button
             onClick={() => handleActivateClick(row)}
             disabled={isActivating}
             variant="contained"
+            size="small"
             sx={{
               backgroundColor: "#51cf66",
               "&:hover": { backgroundColor: "#3bcf57" },
               color: "#000",
-              padding: "2px 10px",
+              px: 1.5,
+              py: 0.5,
+              whiteSpace: "nowrap",
               cursor: "pointer",
               textTransform: "capitalize"
             }}
@@ -1071,12 +1159,15 @@ export const getSupportTicketColumns = (handleOpenDialog: any) => [
   },
   {
     name: 'Action',
+    minWidth: '105px',
     cell: (row: any) => (
       <Button
         variant="contained"
+        size="small"
         onClick={() => handleOpenDialog(row)}
         sx={{
           backgroundColor: '#0a2558',
+          whiteSpace: 'nowrap',
           '&:hover': { backgroundColor: '#581c87' }
         }}
       >
@@ -1333,6 +1424,7 @@ export const getRequestColumns = (approveTrasaction: (id: any) => void) => [
     name: "Date",
     selector: (row: any) => getFormattedDate(row.transaction_date) || "-",
     sortable: true,
+    minWidth: "110px",
   },
   {
     name: "Wallet Type",
@@ -1348,6 +1440,7 @@ export const getRequestColumns = (approveTrasaction: (id: any) => void) => [
       return "Main Wallet";
     },
     sortable: true,
+    minWidth: "150px",
   },
   {
     name: "Vendor",
@@ -1365,16 +1458,19 @@ export const getRequestColumns = (approveTrasaction: (id: any) => void) => [
     name: "Mobile No.",
     selector: (row: any) => row.memberDetails?.mobileno || "-",
     sortable: true,
+    minWidth: "120px",
   },
   {
     name: "Account No.",
     selector: (row: any) => row.memberDetails?.account_number || "-",
     sortable: true,
+    minWidth: "145px",
   },
   {
     name: "IFSC Code",
     selector: (row: any) => row.memberDetails?.ifsc_code || "-",
     sortable: true,
+    minWidth: "120px",
   },
   {
     name: "Request Amount",
@@ -1383,6 +1479,7 @@ export const getRequestColumns = (approveTrasaction: (id: any) => void) => [
       return `₹${amount.toFixed(2)}`;
     },
     sortable: true,
+    minWidth: "130px",
   },
   {
     name: "Net Payable",
@@ -1397,6 +1494,7 @@ export const getRequestColumns = (approveTrasaction: (id: any) => void) => [
       return `₹${Math.max(0, amount - deduction).toFixed(2)}`;
     },
     sortable: true,
+    minWidth: "125px",
   },
   {
     // name: "Deduction (5%)",
@@ -1409,22 +1507,64 @@ export const getRequestColumns = (approveTrasaction: (id: any) => void) => [
       return `₹${deduction.toFixed(2)}`;
     },
     sortable: true,
+    minWidth: "110px",
   },
   {
     name: "Status",
     selector: (row: any) => row.status || "-",
     sortable: true,
+    minWidth: "110px",
+    cell: (row: any) => {
+      const status = String(row.status || "-");
+      const isPending = status.toLowerCase() === "pending";
+      const isApproved = status.toLowerCase() === "approved" || status.toLowerCase() === "completed";
+      return (
+        <span
+          style={{
+            display: "inline-block",
+            padding: "4px 10px",
+            borderRadius: "999px",
+            fontSize: "12px",
+            fontWeight: 700,
+            whiteSpace: "nowrap",
+            backgroundColor: isApproved ? "#DCFCE7" : isPending ? "#FEF3C7" : "#F1F5F9",
+            color: isApproved ? "#15803D" : isPending ? "#B45309" : "#475569",
+          }}
+        >
+          {status}
+        </span>
+      );
+    },
   },
   {
     name: "Action",
-    selector: (_row: any) => {
-      return (
-        <>
-          <Button variant="contained" size="small" sx={{ bgcolor: '#FE8001', '&:hover': { bgcolor: '#e07100' } }} onClick={() => approveTrasaction(_row.transaction_id)}>Approve</Button>
-        </>
-      )
-    },
-    sortable: true,
+    minWidth: "120px",
+    center: true,
+    button: true,
+    cell: (row: any) => (
+      <Button
+        variant="contained"
+        size="small"
+        onClick={() => approveTrasaction(row.transaction_id)}
+        sx={{
+          bgcolor: "#FE8001",
+          color: "#FFFFFF",
+          fontWeight: 700,
+          fontSize: "0.8rem",
+          textTransform: "none",
+          whiteSpace: "nowrap",
+          px: 2,
+          py: 0.65,
+          minWidth: "90px",
+          borderRadius: "8px",
+          boxShadow: "0 2px 8px rgba(254, 128, 1, 0.3)",
+          "&:hover": { bgcolor: "#E06F00" },
+        }}
+      >
+        Approve
+      </Button>
+    ),
+    sortable: false,
   },
 ]
 
@@ -1433,6 +1573,7 @@ export const getProccessedColumns = () => [
     name: "Date",
     selector: (row: any) => getFormattedDate(row.transaction_date) || "-",
     sortable: true,
+    minWidth: "110px",
   },
   {
     name: "Wallet Type",
@@ -1448,6 +1589,7 @@ export const getProccessedColumns = () => [
       return "Main Wallet";
     },
     sortable: true,
+    minWidth: "150px",
   },
   {
     name: "Vendor",
@@ -1465,16 +1607,19 @@ export const getProccessedColumns = () => [
     name: "Mobile No.",
     selector: (row: any) => row.memberDetails?.mobileno || "-",
     sortable: true,
+    minWidth: "120px",
   },
   {
     name: "Account No.",
     selector: (row: any) => row.memberDetails?.account_number || "-",
     sortable: true,
+    minWidth: "145px",
   },
   {
     name: "IFSC Code",
     selector: (row: any) => row.memberDetails?.ifsc_code || "-",
     sortable: true,
+    minWidth: "120px",
   },
   {
     name: "Paid Amount",
@@ -1487,6 +1632,7 @@ export const getProccessedColumns = () => [
       return `₹${Math.max(0, amount - deduction).toFixed(2)}`;
     },
     sortable: true,
+    minWidth: "125px",
   },
   {
     name: "Deducted",
@@ -1497,11 +1643,33 @@ export const getProccessedColumns = () => [
       return `₹${deduction.toFixed(2)}`;
     },
     sortable: true,
+    minWidth: "110px",
   },
   {
     name: "Status",
     selector: (row: any) => row.status || "-",
     sortable: true,
+    minWidth: "110px",
+    cell: (row: any) => {
+      const status = String(row.status || "-");
+      const isApproved = status.toLowerCase() === "approved" || status.toLowerCase() === "completed";
+      return (
+        <span
+          style={{
+            display: "inline-block",
+            padding: "4px 10px",
+            borderRadius: "999px",
+            fontSize: "12px",
+            fontWeight: 700,
+            whiteSpace: "nowrap",
+            backgroundColor: isApproved ? "#DCFCE7" : "#F1F5F9",
+            color: isApproved ? "#15803D" : "#475569",
+          }}
+        >
+          {status}
+        </span>
+      );
+    },
   },
 ]
 
@@ -1940,13 +2108,15 @@ export const DASHBOARD_CUTSOM_STYLE: any = {
       color: "#1F333B",
       borderBottom: "2px solid #FE8001",
       whiteSpace: "normal" as const,
-      wordBreak: "break-word" as const,
+      overflowWrap: "break-word" as const,
+      wordBreak: "normal" as const,
     },
   },
   cells: {
     style: {
       whiteSpace: "normal" as const,
-      wordBreak: "break-word" as const,
+      overflowWrap: "break-word" as const,
+      wordBreak: "normal" as const,
       overflow: "visible",
       paddingTop: "10px",
       paddingBottom: "10px",
@@ -2026,14 +2196,15 @@ export const getPendingLoansColumns = (processLoan: (memberId: string, action: '
   },
   {
     name: "Action",
+    minWidth: "185px",
     cell: (row: any) => (
-      <div className="action-buttons">
+      <div className="action-buttons" style={{ display: 'flex', gap: '8px', flexWrap: 'nowrap' }}>
         <Button
           variant="contained"
           color="success"
           size="small"
           onClick={() => processLoan(row.member_id, 'approve')}
-          style={{ marginRight: '8px' }}
+          sx={{ whiteSpace: 'nowrap' }}
         >
           Approve
         </Button>
@@ -2042,6 +2213,7 @@ export const getPendingLoansColumns = (processLoan: (memberId: string, action: '
           color="error"
           size="small"
           onClick={() => processLoan(row.member_id, 'reject')}
+          sx={{ whiteSpace: 'nowrap' }}
         >
           Reject
         </Button>
@@ -2111,13 +2283,16 @@ export const getWithdrawPendingColumns = (onRepay: (transaction: any) => void) =
   },
   {
     name: 'Action',
+    minWidth: '125px',
+    center: true,
+    button: true,
     cell: (row: any) => (
       <div>
         <Button
           variant="contained"
           color="primary"
           size="small"
-          sx={{ textTransform: 'capitalize' }}
+          sx={{ textTransform: 'capitalize', whiteSpace: 'nowrap', px: 1.8 }}
           onClick={() => onRepay(row)}
         >
           Pay Now
@@ -2255,6 +2430,25 @@ export const getUpgradeWalletColumns = () => [
     name: "Transaction ID",
     selector: (row: any) => row.transaction_id || "-",
     sortable: true,
+    minWidth: "215px",
+    wrap: true,
+    cell: (row: any) => (
+      <span style={{ fontFamily: 'monospace', fontSize: '0.78rem', color: '#64748B', wordBreak: 'break-all', overflowWrap: 'anywhere', display: 'block' }}>
+        {row.transaction_id || "-"}
+      </span>
+    ),
+  },
+  {
+    name: "Vendor Name (ID)",
+    selector: (row: any) => formatSourceVendorNameAndCode(row),
+    sortable: true,
+    minWidth: "180px",
+    wrap: true,
+    cell: (row: any) => (
+      <span style={{ fontWeight: 700, color: "#0284C7", fontSize: "0.83rem" }}>
+        {formatSourceVendorNameAndCode(row)}
+      </span>
+    ),
   },
   {
     name: "Type",
@@ -2292,6 +2486,25 @@ export const getTopUpWalletColumns = () => [
     name: "Transaction ID",
     selector: (row: any) => row.tx_no || row.transaction_id || "-",
     sortable: true,
+    minWidth: "215px",
+    wrap: true,
+    cell: (row: any) => (
+      <span style={{ fontFamily: 'monospace', fontSize: '0.78rem', color: '#64748B', wordBreak: 'break-all', overflowWrap: 'anywhere', display: 'block' }}>
+        {row.tx_no || row.transaction_id || "-"}
+      </span>
+    ),
+  },
+  {
+    name: "Vendor Name (ID)",
+    selector: (row: any) => formatSourceVendorNameAndCode(row),
+    sortable: true,
+    minWidth: "180px",
+    wrap: true,
+    cell: (row: any) => (
+      <span style={{ fontWeight: 700, color: "#0284C7", fontSize: "0.83rem" }}>
+        {formatSourceVendorNameAndCode(row)}
+      </span>
+    ),
   },
   {
     name: "Amount",
@@ -2322,6 +2535,25 @@ export const getFixedDepositWalletColumns = () => [
     name: "Transaction ID",
     selector: (row: any) => row.tx_no || row.transaction_id || "-",
     sortable: true,
+    minWidth: "215px",
+    wrap: true,
+    cell: (row: any) => (
+      <span style={{ fontFamily: 'monospace', fontSize: '0.78rem', color: '#64748B', wordBreak: 'break-all', overflowWrap: 'anywhere', display: 'block' }}>
+        {row.tx_no || row.transaction_id || "-"}
+      </span>
+    ),
+  },
+  {
+    name: "Vendor Name (ID)",
+    selector: (row: any) => formatSourceVendorNameAndCode(row),
+    sortable: true,
+    minWidth: "180px",
+    wrap: true,
+    cell: (row: any) => (
+      <span style={{ fontWeight: 700, color: "#0284C7", fontSize: "0.83rem" }}>
+        {formatSourceVendorNameAndCode(row)}
+      </span>
+    ),
   },
   {
     name: "Amount",
@@ -2357,6 +2589,25 @@ export const getPurchaseWalletColumns = () => [
     name: "Transaction ID",
     selector: (row: any) => row.tx_no || row.transaction_id || "-",
     sortable: true,
+    minWidth: "215px",
+    wrap: true,
+    cell: (row: any) => (
+      <span style={{ fontFamily: 'monospace', fontSize: '0.78rem', color: '#64748B', wordBreak: 'break-all', overflowWrap: 'anywhere', display: 'block' }}>
+        {row.tx_no || row.transaction_id || "-"}
+      </span>
+    ),
+  },
+  {
+    name: "Vendor Name (ID)",
+    selector: (row: any) => formatSourceVendorNameAndCode(row),
+    sortable: true,
+    minWidth: "180px",
+    wrap: true,
+    cell: (row: any) => (
+      <span style={{ fontWeight: 700, color: "#0284C7", fontSize: "0.83rem" }}>
+        {formatSourceVendorNameAndCode(row)}
+      </span>
+    ),
   },
   {
     name: "Amount",
@@ -2401,9 +2652,23 @@ export const getVendorWalletColumns = () => [
     name: "Transaction ID",
     selector: (row: any) => row.tx_no || row.transaction_id || "-",
     sortable: true,
+    minWidth: "215px",
+    wrap: true,
     cell: (row: any) => (
-      <span style={{ fontFamily: 'monospace', fontSize: '0.78rem', color: '#64748B' }}>
+      <span style={{ fontFamily: 'monospace', fontSize: '0.78rem', color: '#64748B', wordBreak: 'break-all', overflowWrap: 'anywhere', display: 'block' }}>
         {row.tx_no || row.transaction_id || "-"}
+      </span>
+    )
+  },
+  {
+    name: "Vendor Name (ID)",
+    selector: (row: any) => formatSourceVendorNameAndCode(row),
+    sortable: true,
+    minWidth: "180px",
+    wrap: true,
+    cell: (row: any) => (
+      <span style={{ fontWeight: 700, color: '#0284C7', fontSize: '0.83rem' }}>
+        {formatSourceVendorNameAndCode(row)}
       </span>
     )
   },
@@ -2481,8 +2746,10 @@ export const getProductLevelWalletColumns = () => [
     name: "Transaction ID",
     selector: (row: any) => row.tx_no || row.transaction_id || "-",
     sortable: true,
+    minWidth: "215px",
+    wrap: true,
     cell: (row: any) => (
-      <span style={{ fontFamily: 'monospace', fontSize: '0.78rem', color: '#64748B' }}>
+      <span style={{ fontFamily: 'monospace', fontSize: '0.78rem', color: '#64748B', wordBreak: 'break-all', overflowWrap: 'anywhere', display: 'block' }}>
         {row.tx_no || row.transaction_id || "-"}
       </span>
     )
@@ -2494,6 +2761,18 @@ export const getProductLevelWalletColumns = () => [
     cell: (row: any) => (
       <span style={{ fontSize: '0.83rem', color: '#0284C7', fontWeight: 800 }}>
         {row.transaction_type || "Product Level Income"}
+      </span>
+    )
+  },
+  {
+    name: "Vendor Name (ID)",
+    selector: (row: any) => formatSourceVendorNameAndCode(row),
+    sortable: true,
+    minWidth: "180px",
+    wrap: true,
+    cell: (row: any) => (
+      <span style={{ fontWeight: 700, color: '#0284C7', fontSize: '0.83rem' }}>
+        {formatSourceVendorNameAndCode(row)}
       </span>
     )
   },
@@ -2573,9 +2852,23 @@ export const getEarningWalletColumns = () => [
     name: "Transaction ID",
     selector: (row: any) => row.tx_no || row.transaction_id || "-",
     sortable: true,
+    minWidth: "215px",
+    wrap: true,
     cell: (row: any) => (
-      <span style={{ fontFamily: 'monospace', fontSize: '0.78rem', color: '#64748B' }}>
+      <span style={{ fontFamily: 'monospace', fontSize: '0.78rem', color: '#64748B', wordBreak: 'break-all', overflowWrap: 'anywhere', display: 'block' }}>
         {row.tx_no || row.transaction_id || "-"}
+      </span>
+    )
+  },
+  {
+    name: "Vendor Name (ID)",
+    selector: (row: any) => formatSourceVendorNameAndCode(row),
+    sortable: true,
+    minWidth: "180px",
+    wrap: true,
+    cell: (row: any) => (
+      <span style={{ fontWeight: 700, color: '#0284C7', fontSize: '0.83rem' }}>
+        {formatSourceVendorNameAndCode(row)}
       </span>
     )
   },

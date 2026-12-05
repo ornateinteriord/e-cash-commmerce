@@ -301,20 +301,22 @@ const SingleLevelIncomeAdmin = () => {
           </Box>
 
           {/* DataTable */}
-          <DataTable
-            columns={
-              viewMode === "detailed"
-                ? getAdminDailyIncentiveColumns()
-                : getAdminAggregatedIncomeColumns()
-            }
-            data={viewMode === "detailed" ? filteredDetailedData : filteredSummaryData}
-            pagination
-            customStyles={DASHBOARD_CUTSOM_STYLE}
-            paginationPerPage={25}
-            paginationRowsPerPageOptions={[25, 50, 100]}
-            highlightOnHover
-            noDataComponent={noDataComponent}
-          />
+          <Box sx={{ width: '100%', overflowX: 'auto', WebkitOverflowScrolling: 'touch' }}>
+            <DataTable
+              columns={
+                viewMode === "detailed"
+                  ? getAdminDailyIncentiveColumns()
+                  : getAdminAggregatedIncomeColumns()
+              }
+              data={viewMode === "detailed" ? filteredDetailedData : filteredSummaryData}
+              pagination
+              customStyles={DASHBOARD_CUTSOM_STYLE}
+              paginationPerPage={25}
+              paginationRowsPerPageOptions={[25, 50, 100]}
+              highlightOnHover
+              noDataComponent={noDataComponent}
+            />
+          </Box>
         </CardContent>
       </Card>
     </Box>

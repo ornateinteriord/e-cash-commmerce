@@ -695,12 +695,13 @@ export const PermissionsMembers = () => {
 
   return (
     <>
-      <Grid className="filter-container" sx={{ margin: '2rem', mt: 2 }}>
+      <Grid className="filter-container" sx={{ m: { xs: 1.5, sm: 2.5, md: '2rem' }, mt: 2 }}>
         <Typography variant="h4">Vendor Permissions</Typography>
       </Grid>
-      <Card sx={{ margin: '2rem', mt: 2 }}>
+      <Card sx={{ m: { xs: 1.5, sm: 2.5, md: '2rem' }, mt: 2 }}>
         <CardContent>
           <div style={{ marginBottom: "1rem", color: "#000", fontWeight: "bold", fontSize: "1.25rem"     }}>List of ROI Active Vendors</div>
+          <div style={{ width: '100%', overflowX: 'auto', WebkitOverflowScrolling: 'touch' }}>
           <DataTable
                 columns={getPermissionsColumns(onToggleRequest, isUpdating)}
                 data={filteredData}
@@ -714,6 +715,7 @@ export const PermissionsMembers = () => {
                 paginationRowsPerPageOptions={[25, 50, 100]}
                 highlightOnHover
               />
+          </div>
         </CardContent>
       </Card>
 

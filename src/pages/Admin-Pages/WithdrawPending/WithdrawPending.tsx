@@ -45,22 +45,22 @@ const WithdrawPending: React.FC = () => {
 
   return (
     <>
-      <Typography variant="h4" sx={{ margin: '2rem', mt: 10 }}>
+      <Typography variant="h4" sx={{ m: { xs: 1.5, sm: 2.5, md: '2rem' }, mt: { xs: 2, sm: 4, md: 10 }, fontSize: { xs: '1.35rem', sm: '1.75rem', md: '2.125rem' }, fontWeight: 700 }}>
         Pending Withdrawal Requests
       </Typography>
-      <Card sx={{ margin: '2rem', mt: 2 }}>
+      <Card sx={{ m: { xs: 1.5, sm: 2.5, md: '2rem' }, mt: { xs: 1.5, md: 2 } }}>
         <CardContent>
           <Box sx={{ mb: 2, display: 'flex', justifyContent: 'flex-end' }}>
             {/* future: search / filters */}
           </Box>
 
           {withdrawalRequests.length === 0 && !isFetching ? (
-            <Box sx={{ p: 3 }}>
+            <Box sx={{ p: { xs: 1, sm: 3 } }}>
               <Box sx={{ display: 'flex', justifyContent: 'flex-end', mb: 3 }}>
                 <TextField
                   size="small"
                   placeholder="Search withdrawals..."
-                  sx={{ minWidth: 240 }}
+                  sx={{ width: { xs: '100%', sm: 240 } }}
                 />
               </Box>
 
@@ -69,17 +69,19 @@ const WithdrawPending: React.FC = () => {
               </Box>
             </Box>
           ) : (
-            <DataTable
-              columns={getWithdrawPendingColumns((tx: any) => handleRepayClick(tx))}
-              data={withdrawalRequests}
-              pagination
-              customStyles={DASHBOARD_CUTSOM_STYLE}
-              paginationPerPage={25}
-              progressPending={isFetching || isApproving}
-              paginationRowsPerPageOptions={[25, 50, 100]}
-              highlightOnHover
-              noDataComponent={<div>No withdrawal requests found</div>}
-            />
+            <Box sx={{ width: '100%', overflowX: 'auto', WebkitOverflowScrolling: 'touch' }}>
+              <DataTable
+                columns={getWithdrawPendingColumns((tx: any) => handleRepayClick(tx))}
+                data={withdrawalRequests}
+                pagination
+                customStyles={DASHBOARD_CUTSOM_STYLE}
+                paginationPerPage={25}
+                progressPending={isFetching || isApproving}
+                paginationRowsPerPageOptions={[25, 50, 100]}
+                highlightOnHover
+                noDataComponent={<div>No withdrawal requests found</div>}
+              />
+            </Box>
           )}
         </CardContent>
       </Card>
@@ -91,8 +93,9 @@ const WithdrawPending: React.FC = () => {
         PaperProps={{
           sx: {
             borderRadius: 3,
-            p: 2,
-            minWidth: { xs: '320px', sm: '450px' },
+            p: { xs: 1, sm: 2 },
+            width: '100%',
+            maxWidth: { xs: 'calc(100vw - 24px)', sm: '450px' },
             boxShadow: '0 20px 60px rgba(0, 0, 0, 0.2)',
             background: 'linear-gradient(145deg, #ffffff 0%, #f8fafc 100%)',
           },

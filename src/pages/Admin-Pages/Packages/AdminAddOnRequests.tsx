@@ -107,7 +107,7 @@ const AdminAddOnRequests = () => {
   ];
 
   return (
-    <Box sx={{ p: { xs: 2, md: 3 }, mt: { xs: 4, sm: 10, md: 11 } }}>
+    <Box sx={{ p: { xs: 1.5, sm: 2, md: 3 }, mt: { xs: 2, sm: 4, md: 11 } }}>
       <Typography
         variant="h4"
         sx={{
@@ -122,27 +122,29 @@ const AdminAddOnRequests = () => {
       </Typography>
 
       <Card sx={{ width: '100%', mb: 2 }}>
-        <CardContent sx={{ p: { xs: 2, sm: 3 } }}>
-          <div style={{ display: 'flex', gap: '1rem', justifyContent: 'space-between', marginBottom: '1rem', alignItems: 'center' }}>
-            <Typography variant="h6" sx={{ color: '#0a2558', margin: 0 }}>
+        <CardContent sx={{ p: { xs: 1.5, sm: 3 } }}>
+          <Box sx={{ display: 'flex', flexDirection: { xs: 'column', sm: 'row' }, gap: 1.5, justifyContent: 'space-between', mb: 2, alignItems: { xs: 'stretch', sm: 'center' } }}>
+            <Typography variant="h6" sx={{ color: '#0a2558', margin: 0, fontSize: { xs: '1rem', sm: '1.25rem' } }}>
               Manage Escrow Deposit Requests
             </Typography>
             <TextField
               size="small"
               placeholder="Search..."
-              sx={{ minWidth: 200 }}
+              sx={{ width: { xs: '100%', sm: 220 } }}
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
             />
-          </div>
-          <DataTable
-            columns={columns}
-            data={filteredData}
-            pagination
-            progressPending={isLoading}
-            progressComponent={<CircularProgress />}
-            customStyles={DASHBOARD_CUTSOM_STYLE}
-          />
+          </Box>
+          <Box sx={{ width: '100%', overflowX: 'auto', WebkitOverflowScrolling: 'touch' }}>
+            <DataTable
+              columns={columns}
+              data={filteredData}
+              pagination
+              progressPending={isLoading}
+              progressComponent={<CircularProgress />}
+              customStyles={DASHBOARD_CUTSOM_STYLE}
+            />
+          </Box>
         </CardContent>
       </Card>
 

@@ -74,10 +74,11 @@ const Sidebar = ({ isOpen, onClose, role }: { isOpen: boolean, onClose: () => vo
         background: isNidhiRole ? '#1F333B' : undefined,
         boxShadow: isOpen && isNidhiRole ? '4px 0 20px rgba(31, 51, 59, 0.4)' : 'none',
         overflow: 'hidden',
+        pointerEvents: isOpen ? 'auto' : 'none',
         borderRight: isNidhiRole ? '1px solid rgba(254, 128, 1, 0.2)' : 'none'
       }}
     >
-      <Toolbar className="navbar-toolbar" />
+      <Toolbar className="navbar-toolbar" sx={{ minHeight: { xs: '58px !important', md: '64px !important' } }} />
       <AnimatePresence>
         {isOpen && (
           <motion.div
@@ -228,12 +229,13 @@ const Sidebar = ({ isOpen, onClose, role }: { isOpen: boolean, onClose: () => vo
         )}
       </AnimatePresence>
       <div style={{
-        height: 'calc(100vh - 110px)',
+        height: 'calc(100dvh - 140px)',
         overflowY: 'auto',
+        overscrollBehavior: 'contain',
         paddingTop: isNidhiRole ? '10px' : undefined,
         paddingLeft: isNidhiRole ? '10px' : undefined,
         paddingRight: isNidhiRole ? '10px' : undefined,
-        paddingBottom: '80px'
+        paddingBottom: 'calc(40px + env(safe-area-inset-bottom, 0px))'
       }}>
 
         <AnimatePresence>

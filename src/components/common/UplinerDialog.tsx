@@ -519,7 +519,7 @@ export const UplinerDialog: React.FC<UplinerDialogProps> = ({
                 pt: 1.2,
                 borderTop: '1px dashed #e2e8f0',
                 display: 'grid',
-                gridTemplateColumns: 'repeat(3, 1fr)',
+                gridTemplateColumns: 'repeat(3, minmax(0, 1fr))',
                 gap: { xs: 0.8, sm: 1.5 },
               }}
             >
@@ -627,10 +627,12 @@ export const UplinerDialog: React.FC<UplinerDialogProps> = ({
               borderRadius: '12px',
               bgcolor: '#ffffff',
               border: '1px solid #e2e8f0',
-              overflow: 'hidden',
+              overflowX: 'auto',
+              overflowY: 'hidden',
+              WebkitOverflowScrolling: 'touch',
             }}
           >
-            {actualContributorsLoading ? (
+              {actualContributorsLoading ? (
               <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', py: 5, gap: 1.5 }}>
                 <CircularProgress size={32} sx={{ color: themeColor }} />
                 <Typography variant="body2" sx={{ color: '#64748b', fontWeight: 600, fontSize: '0.82rem' }}>
@@ -670,7 +672,9 @@ export const UplinerDialog: React.FC<UplinerDialogProps> = ({
               borderRadius: '12px',
               bgcolor: '#ffffff',
               border: '1px solid #e2e8f0',
-              overflow: 'hidden',
+              overflowX: 'auto',
+              overflowY: 'hidden',
+              WebkitOverflowScrolling: 'touch',
             }}
           >
             {actualUplinesLoading ? (

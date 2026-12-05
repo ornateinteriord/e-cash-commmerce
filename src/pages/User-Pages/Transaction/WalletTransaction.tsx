@@ -25,7 +25,7 @@ import { exportToExcel } from '../../../utils/excelExport';
 import { getFormattedDate } from '../../../utils/common';
 import { useGetTransactionDetails, useGetWalletOverview } from '../../../api/Memeber';
 import TokenService from '../../../api/token/tokenService';
-import { formatVendorDescription, formatVendorCode } from '../../../utils/DataTableColumnsProvider';
+import { formatVendorDescription, formatVendorCode, formatSourceVendorNameAndCode } from '../../../utils/DataTableColumnsProvider';
 
 const getSourceVendorCode = (tx: any): string | null => {
   if (!tx) return null;
@@ -154,7 +154,7 @@ const WalletTransaction: React.FC = () => {
     table: {
       style: {
         backgroundColor: '#ffffff',
-        minWidth: '700px',
+        minWidth: '920px',
       },
     },
     headRow: {
@@ -236,6 +236,18 @@ const WalletTransaction: React.FC = () => {
       cell: (row: any) => (
         <span style={{ fontSize: '0.83rem', color: '#FE8001', fontWeight: 800 }}>
           {row.transaction_type || row.benefit_type || "Transaction"}
+        </span>
+      )
+    },
+    {
+      name: "Vendor Name (ID)",
+      selector: (row: any) => formatSourceVendorNameAndCode(row),
+      sortable: true,
+      minWidth: "185px",
+      wrap: true,
+      cell: (row: any) => (
+        <span style={{ fontSize: '0.84rem', color: '#0284C7', fontWeight: 700 }}>
+          {formatSourceVendorNameAndCode(row)}
         </span>
       )
     },

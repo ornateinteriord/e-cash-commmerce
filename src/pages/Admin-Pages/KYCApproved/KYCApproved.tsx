@@ -296,20 +296,22 @@ const KYCApproved: React.FC = () => {
             </Box>
           </Box>
 
-          <DataTable
-            columns={columns}
-            data={filteredData}
-            pagination
-            customStyles={DASHBOARD_CUTSOM_STYLE}
-            paginationPerPage={25}
-            progressPending={isLoading}
-            progressComponent={
-              <CircularProgress size={"4rem"} sx={{ color: "#0a2558" }} />
-            }
-            paginationRowsPerPageOptions={[25, 50, 100]}
-            highlightOnHover
-            responsive
-          />
+          <Box sx={{ width: '100%', overflowX: 'auto', WebkitOverflowScrolling: 'touch' }}>
+            <DataTable
+              columns={columns}
+              data={filteredData}
+              pagination
+              customStyles={DASHBOARD_CUTSOM_STYLE}
+              paginationPerPage={25}
+              progressPending={isLoading}
+              progressComponent={
+                <CircularProgress size={"4rem"} sx={{ color: "#0a2558" }} />
+              }
+              paginationRowsPerPageOptions={[25, 50, 100]}
+              highlightOnHover
+              responsive
+            />
+          </Box>
         </CardContent>
       </Card>
 

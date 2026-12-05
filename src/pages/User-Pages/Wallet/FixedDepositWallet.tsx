@@ -94,18 +94,20 @@ const FixedDepositWallet = () => {
           overflow: 'hidden'
         }}>
           {walletData?.fixedDepositTransactions && walletData.fixedDepositTransactions.length > 0 ? (
-            <DataTable
-              columns={getFixedDepositWalletColumns()}
-              data={walletData.fixedDepositTransactions}
-              pagination
-              customStyles={DASHBOARD_CUTSOM_STYLE}
-              paginationPerPage={isMobile ? 10 : 25}
-              paginationRowsPerPageOptions={
-                isMobile ? [10, 20, 50] : [25, 50, 100]
-              }
-              highlightOnHover
-              responsive
-            />
+            <Box sx={{ width: '100%', overflowX: 'auto', WebkitOverflowScrolling: 'touch' }}>
+              <DataTable
+                columns={getFixedDepositWalletColumns()}
+                data={walletData.fixedDepositTransactions}
+                pagination
+                customStyles={DASHBOARD_CUTSOM_STYLE}
+                paginationPerPage={isMobile ? 10 : 25}
+                paginationRowsPerPageOptions={
+                  isMobile ? [10, 20, 50] : [25, 50, 100]
+                }
+                highlightOnHover
+                responsive
+              />
+            </Box>
           ) : (
             <Box sx={{ textAlign: "center", py: 5, px: 2 }}>
               <Typography variant="subtitle1" sx={{ color: '#FE8001', fontWeight: 700 }}>

@@ -180,7 +180,7 @@ const Collections: React.FC = () => {
 
   return (
     <>
-      <Box sx={{ mt: 10, px: 3, pb: 4 }}>
+      <Box sx={{ mt: { xs: 2, sm: 4, md: 10 }, px: { xs: 1.5, sm: 2.5, md: 3 }, pb: 4 }}>
         {/* Filter Header */}
         {typeFilter && (
           <Box sx={{
@@ -189,6 +189,8 @@ const Collections: React.FC = () => {
             borderRadius: 2,
             background: 'linear-gradient(135deg, #667EEA 0%, #818CF8 100%)',
             display: 'flex',
+            flexWrap: 'wrap',
+            gap: 1.5,
             alignItems: 'center',
             justifyContent: 'space-between',
           }}>

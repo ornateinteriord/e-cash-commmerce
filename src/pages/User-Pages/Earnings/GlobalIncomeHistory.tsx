@@ -43,8 +43,9 @@ const GlobalIncomeHistory = () => {
         id: transaction._id || transaction.transaction_id,
         date: transaction.transaction_date,
         payoutLevel: '12% Global Non Working', 
-        memberName: transaction.related_member_name || '-',
+        memberName: transaction.related_member_name || transaction.Name || '-',
         memberId: extractedMemberId,
+        memberCode: transaction.related_member_code || (extractedMemberId !== 'N/A' ? extractedMemberId : (transaction.member_code || '-')),
         amount: ((parseFloat(transaction.ew_credit) || 0) + (parseFloat(transaction.uw_credit) || 0) + (parseFloat(transaction.fd_credit) || 0) + (parseFloat(transaction.pw_credit) || 0)).toFixed(2),
         description: transaction.description || 'Global Income',
         transactionType: transaction.transaction_type
@@ -59,7 +60,7 @@ const GlobalIncomeHistory = () => {
 
   if (isError) {
     return (
-      <Card sx={{ margin: '2rem', mt: 10 }}>
+      <Card sx={{ m: { xs: 1.5, sm: 2.5, md: '2rem' }, mt: { xs: 2, sm: 4, md: 10 } }}>
         <CardContent>
           <div style={{ padding: '24px', textAlign: 'center', color: 'red' }}>
             Error loading global income data: {(error as any)?.message}
@@ -70,11 +71,12 @@ const GlobalIncomeHistory = () => {
   }
 
   return (
-    <Card sx={{ margin: '2rem', mt: 10, bgcolor: '#F8FAFC', border: '1px solid #E2E8F0', borderRadius: '16px' }}>
+    <Card sx={{ m: { xs: 1.5, sm: 2.5, md: '2rem' }, mt: { xs: 2, sm: 4, md: 10 }, bgcolor: '#F8FAFC', border: '1px solid #E2E8F0', borderRadius: '16px' }}>
       <CardContent>
-        <div style={{ marginBottom: "1rem", color: "#FFFF", fontWeight: "bold", fontSize: "1.25rem"     }}>
+        <div style={{ marginBottom: "1rem", color: "#0F172A", fontWeight: "bold", fontSize: "1.25rem" }}>
           List of 12% Global Non Working ({globalIncomeData.length})
         </div>
+          <div style={{ width: '100%', overflowX: 'auto', WebkitOverflowScrolling: 'touch' }}>
           <DataTable
               columns={getLevelBenifitsColumns()}
               data={globalIncomeData}
@@ -97,6 +99,7 @@ const GlobalIncomeHistory = () => {
                 </div>
               }
             />
+          </div>
       </CardContent>
     </Card>
   );

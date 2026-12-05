@@ -1,0 +1,30 @@
+{
+  "name": "E-Shopy",
+  "short_name": "E-Shopy",
+  "description": "E-Shopy Vendor & Member Dashboard",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "theme_color": "#FE8001",
+  "background_color": "#FFFFFF",
+  "icons": [
+    {
+      "src": "/favicon.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/e-shopy.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/e-shopy.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

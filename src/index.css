@@ -54,8 +54,10 @@
   --radius-full: 9999px;
 
   /* Mobile Constraints */
-  --navbar-height:      60px;
-  --bottom-nav-height:  70px;
+  --navbar-height:      58px;
+  --bottom-nav-height:  68px;
+  --safe-area-top:      env(safe-area-inset-top, 0px);
+  --safe-area-bottom:   env(safe-area-inset-bottom, 0px);
 
   /* Tailwind / shadcn-ui CSS variable mappings */
   --background:         210 20% 98%;
@@ -103,12 +105,22 @@
 }
 
 html, body {
-  overflow-x: hidden;
+  width: 100%;
+  max-width: 100%;
+  overflow-x: clip;
   font-family: 'Inter', sans-serif;
   scroll-behavior: smooth;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  -webkit-tap-highlight-color: transparent;
   min-height: 100dvh;
+}
+
+#root {
+  width: 100%;
+  max-width: 100%;
+  min-height: 100dvh;
+  overflow-x: clip;
 }
 
 body {
@@ -230,8 +242,10 @@ body[class*="theme-"] .content-wrapper {
 /* ===== FULL VISIBILITY FOR ALL ADMIN TABLES (NO ELLIPSIS TRUNCATION) ===== */
 .rdt_TableCell {
   white-space: normal !important;
-  word-break: break-word !important;
-  overflow: visible !important;
+  overflow-wrap: anywhere !important;
+  word-break: normal !important;
+  overflow: hidden !important;
+  min-width: 0;
   line-height: 1.4 !important;
   padding-top: 8px !important;
   padding-bottom: 8px !important;
@@ -239,18 +253,134 @@ body[class*="theme-"] .content-wrapper {
 
 .rdt_TableCell > div {
   white-space: normal !important;
-  word-break: break-word !important;
-  overflow: visible !important;
+  overflow-wrap: anywhere !important;
+  word-break: normal !important;
+  overflow: hidden !important;
+  min-width: 0 !important;
+  max-width: 100%;
   text-overflow: clip !important;
+}
+
+.rdt_TableCell span,
+.rdt_TableCell a {
+  max-width: 100%;
+  overflow-wrap: anywhere;
 }
 
 .rdt_TableCol {
   white-space: normal !important;
-  word-break: break-word !important;
+  overflow-wrap: break-word !important;
+  word-break: normal !important;
+}
+
+.rdt_TableCol_Sortable div {
+  white-space: normal !important;
+  overflow: visible !important;
+  text-overflow: clip !important;
+}
+
+.rdt_TableCell .MuiButton-root,
+.rdt_TableCell .MuiChip-root,
+.rdt_TableCell button,
+.MuiTableCell-root .MuiButton-root,
+.MuiTableCell-root .MuiChip-root,
+.MuiTableCell-root button {
+  white-space: nowrap !important;
+  word-break: normal !important;
+  overflow-wrap: normal !important;
+  flex-shrink: 0 !important;
 }
 
 .MuiTableCell-root {
   white-space: normal !important;
-  word-break: break-word !important;
+  overflow-wrap: break-word !important;
+  word-break: normal !important;
   overflow: visible !important;
+}
+
+/* ===== MOBILE RESPONSIVE TABLES, DIALOGS, TOASTS & CARDS ===== */
+.MuiTableContainer-root {
+  max-width: 100%;
+  overflow-x: auto !important;
+  -webkit-overflow-scrolling: touch;
+}
+
+.rdt_Table {
+  min-width: 100%;
+}
+
+@media (max-width: 899px) {
+  /* Allow multi-column react-data-table tables to scroll smoothly on small phones instead of crushing columns */
+  [role="table"].rdt_Table {
+    min-width: max-content;
+  }
+
+  .rdt_TableCol,
+  .rdt_TableCell {
+    min-width: 105px;
+    padding-left: 10px !important;
+    padding-right: 10px !important;
+  }
+
+  .rdt_TableHeadRow,
+  .rdt_TableRow {
+    min-width: 100%;
+  }
+
+  .rdt_TableHeader,
+  .rdt_Pagination {
+    flex-wrap: wrap !important;
+    gap: 6px;
+    padding-left: 8px !important;
+    padding-right: 8px !important;
+  }
+
+  /* Responsive mobile dialogs across 320px-899px viewports */
+  .MuiDialog-paper:not(.MuiDialog-paperFullScreen) {
+    margin: 12px !important;
+    width: calc(100vw - 24px) !important;
+    max-width: calc(100vw - 24px) !important;
+    max-height: calc(100dvh - 24px) !important;
+  }
+
+  .MuiDialogTitle-root {
+    padding: 14px 16px !important;
+  }
+
+  .MuiDialogContent-root {
+    padding: 12px 16px !important;
+  }
+
+  .MuiDialogActions-root {
+    padding: 10px 16px !important;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  /* Prevent horizontal overflow on DataTable wrappers without explicit overflowX */
+  .MuiCard-root,
+  .MuiCardContent-root,
+  .MuiPaper-root {
+    max-width: 100%;
+  }
+
+  /* Responsive Toastify on narrow viewports (320px - 430px) */
+  .Toastify__toast-container {
+    width: calc(100vw - 24px) !important;
+    max-width: 420px !important;
+    min-width: 0 !important;
+    left: 50% !important;
+    right: auto !important;
+    transform: translateX(-50%) !important;
+  }
+}
+
+@media (max-width: 480px) {
+  .MuiCardContent-root {
+    padding: 14px !important;
+  }
+
+  .MuiTabs-flexContainer {
+    gap: 4px;
+  }
 }

@@ -98,14 +98,14 @@ const MailBox = () => {
     <>
       <Card
         sx={{
-          margin: "1rem",
-          mt: 10,
+          m: { xs: 1.5, sm: 2 },
+          mt: { xs: 2, sm: 4, md: 10 },
           boxShadow: "0 4px 6px -1px rgb(0 0 0 / 0.1)",
         }}
       >
-        <CardContent sx={{ padding: "24px" }}>
+        <CardContent sx={{ p: { xs: 2, sm: 3 } }}>
           <div style={{ marginBottom: "1rem", color: "#000", fontWeight: "bold", fontSize: "1.25rem"     }}>Mail Box</div>
-          <div style={{ padding: "0 1rem 1rem 1rem" }}>
+          <div style={{ padding: "0 0.25rem 1rem 0.25rem" }}>
               <form
                 onSubmit={handleSubmit}
                 style={{
@@ -205,7 +205,7 @@ const MailBox = () => {
 
           {/* Table Section */}
           <div style={{ marginBottom: "1rem", color: "#000", fontWeight: "bold", fontSize: "1.25rem", marginTop: "2rem"     }}>List of Support Details</div>
-          <div style={{ padding: "0 1rem 1rem 1rem" }}>
+          <div style={{ padding: "0 0.25rem 1rem 0.25rem", width: "100%", overflowX: "auto", WebkitOverflowScrolling: "touch" }}>
               <DataTable
                 columns={getMailBoxColumns(handleOpenDialog)}
                 data={filteredData}

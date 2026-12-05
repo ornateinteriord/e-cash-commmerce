@@ -84,7 +84,7 @@ const Report: React.FC = () => {
   ];
 
   return (
-    <Box sx={{ mt: 10, px: 3, pb: 4 }}>
+    <Box sx={{ mt: { xs: 2, sm: 4, md: 10 }, px: { xs: 1.5, sm: 2.5, md: 3 }, pb: 4 }}>
       <AdminReusableTable
         columns={transactionColumns}
         data={transactions}

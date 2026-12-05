@@ -125,24 +125,26 @@ const SupportTickets = () => {
                 <TextField
                   size="small"
                   placeholder="Search..."
-                  sx={{ minWidth: 200 }}
+                  sx={{ width: { xs: '100%', sm: 220 } }}
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                 />
               </div>
-              <DataTable
-                columns={getSupportTicketColumns(handleReplyClick)}
-                data={filteredData}
-                pagination
-                customStyles={DASHBOARD_CUTSOM_STYLE}
-                paginationPerPage={25}
-                progressPending={isLoading}
-                progressComponent={
-                  <CircularProgress size={"4rem"} sx={{ color: "#0a2558" }} />
-                }
-                paginationRowsPerPageOptions={[25, 50, 100]}
-                highlightOnHover
-              />
+              <Box sx={{ width: '100%', overflowX: 'auto', WebkitOverflowScrolling: 'touch' }}>
+                <DataTable
+                  columns={getSupportTicketColumns(handleReplyClick)}
+                  data={filteredData}
+                  pagination
+                  customStyles={DASHBOARD_CUTSOM_STYLE}
+                  paginationPerPage={25}
+                  progressPending={isLoading}
+                  progressComponent={
+                    <CircularProgress size={"4rem"} sx={{ color: "#0a2558" }} />
+                  }
+                  paginationRowsPerPageOptions={[25, 50, 100]}
+                  highlightOnHover
+                />
+              </Box>
         </CardContent>
       </Card>
 

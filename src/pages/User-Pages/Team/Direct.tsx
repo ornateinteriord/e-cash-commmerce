@@ -20,9 +20,10 @@ const Direct = () => {
 
 
   return (
-    <Card sx={{ margin: '2rem', mt: 10 }}>
+    <Card sx={{ m: { xs: 1.5, sm: 2.5, md: '2rem' }, mt: { xs: 2, sm: 4, md: 10 } }}>
       <CardContent>
         <div style={{ marginBottom: "1rem", color: "#000", fontWeight: "bold", fontSize: "1.25rem"     }}>{!isLoading && `List of Direct (${sponsers?.sponsoredUsers?.length})`}</div>
+          <div style={{ width: '100%', overflowX: 'auto', WebkitOverflowScrolling: 'touch' }}>
           <DataTable
               columns={getDirectColumns()}
               data={filteredData}
@@ -48,6 +49,7 @@ const Direct = () => {
                 </div>
               }
             />
+          </div>
       </CardContent>
     </Card>
   );

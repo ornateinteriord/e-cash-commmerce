@@ -43,13 +43,13 @@ const ROIBenefits = () => {
       levelStr = levelStr.replace(/Benefit/gi, 'Bonus');
     }
 
-    const actualCode = transaction.related_member_code || transaction.related_member_id || 'N/A';
+    const actualCode = transaction.related_member_code || transaction.related_member_id || transaction.member_code || 'N/A';
 
     return {
       id: transaction._id || transaction.transaction_id,
       date: transaction.transaction_date,
       payoutLevel: levelStr,
-      memberName: transaction.related_member_name || 'N/A',
+      memberName: transaction.related_member_name || transaction.Name || 'N/A',
       memberId: actualCode,
       memberCode: actualCode,
       amount: transaction.ew_credit || '0',
@@ -77,9 +77,10 @@ const ROIBenefits = () => {
   }
 
   return (
-    <Card sx={{ margin: '2rem', mt: 10 }}>
+    <Card sx={{ m: { xs: 1.5, sm: 2.5, md: '2rem' }, mt: { xs: 2, sm: 4, md: 10 } }}>
       <CardContent>
         <div style={{ marginBottom: "1rem", color: "#000", fontWeight: "bold", fontSize: "1.25rem"     }}>List of ROI Benefits ({processedData.length})</div>
+          <div style={{ width: '100%', overflowX: 'auto', WebkitOverflowScrolling: 'touch' }}>
           <DataTable
               columns={getLevelBenifitsColumns()}
               data={processedData}
@@ -101,6 +102,7 @@ const ROIBenefits = () => {
                 </div>
               }
             />
+          </div>
       </CardContent>
     </Card>
   );

@@ -399,7 +399,7 @@ export default function Chat() {
   };
 
   return (
-    <Box sx={{ display: 'flex', height: 'calc(100vh - 75px)', width: '100%', mt: { xs: 0, md: '75px' }, bgcolor: '#fff', overflow: 'hidden' }}>
+    <Box sx={{ display: 'flex', height: { xs: 'calc(100dvh - 58px)', md: 'calc(100dvh - 75px)' }, width: '100%', mt: { xs: 0, md: '75px' }, bgcolor: '#fff', overflow: 'hidden' }}>
       {/* Sidebar - Rooms List */}
       <Box sx={{ 
         width: { xs: activeRoomId ? '0%' : '100%', md: '350px', lg: '400px' }, 

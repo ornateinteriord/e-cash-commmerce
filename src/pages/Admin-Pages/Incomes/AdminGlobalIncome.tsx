@@ -54,17 +54,17 @@ const AdminGlobalIncome = () => {
 
   return (
     <>
-      <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', margin: "1rem", mt: 10 }}>
-        <Typography variant="h4">
+      <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', m: { xs: 1.5, sm: 2 }, mt: { xs: 2, sm: 4, md: 10 } }}>
+        <Typography variant="h4" sx={{ fontSize: { xs: '1.35rem', sm: '1.75rem', md: '2.125rem' }, fontWeight: 700 }}>
           Franchise Bonus
         </Typography>
       </Box>
 
-      <Card sx={{ margin: "1rem", mt: 2 }}>
+      <Card sx={{ m: { xs: 1.5, sm: 2 }, mt: 2 }}>
         <CardContent>
           <div style={{ marginBottom: "1rem", color: "#000", fontWeight: "bold", fontSize: "1.25rem"     }}>12% Global Non Working Details</div>
           <Box
-                style={{
+                sx={{
                   display: "flex",
                   gap: "1rem",
                   justifyContent: "flex-end",
@@ -76,19 +76,21 @@ const AdminGlobalIncome = () => {
                   placeholder="Search..."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  sx={{ minWidth: 200 }}
+                  sx={{ width: { xs: '100%', sm: 220 } }}
                 />
               </Box>
-              <DataTable
-                columns={getAdminAggregatedIncomeColumns()}
-                data={filteredData}
-                pagination
-                customStyles={DASHBOARD_CUTSOM_STYLE}
-                paginationPerPage={25}
-                paginationRowsPerPageOptions={[25, 50, 100]}
-                highlightOnHover
-                noDataComponent={noDataComponent}
-              />
+              <Box sx={{ width: '100%', overflowX: 'auto', WebkitOverflowScrolling: 'touch' }}>
+                <DataTable
+                  columns={getAdminAggregatedIncomeColumns()}
+                  data={filteredData}
+                  pagination
+                  customStyles={DASHBOARD_CUTSOM_STYLE}
+                  paginationPerPage={25}
+                  paginationRowsPerPageOptions={[25, 50, 100]}
+                  highlightOnHover
+                  noDataComponent={noDataComponent}
+                />
+              </Box>
         </CardContent>
       </Card>
     </>

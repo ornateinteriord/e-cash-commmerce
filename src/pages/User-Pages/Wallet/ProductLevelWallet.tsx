@@ -44,7 +44,7 @@ const ProductLevelWallet: React.FC = () => {
     table: {
       style: {
         backgroundColor: '#ffffff',
-        minWidth: '650px',
+        minWidth: '920px',
       },
     },
     headRow: {
@@ -62,6 +62,7 @@ const ProductLevelWallet: React.FC = () => {
         fontSize: '0.84rem',
         textTransform: 'uppercase' as const,
         letterSpacing: '0.5px',
+        whiteSpace: 'normal' as const,
         paddingLeft: '14px',
         paddingRight: '14px',
         borderRight: '1px solid rgba(255, 255, 255, 0.25)',
@@ -483,21 +484,23 @@ const ProductLevelWallet: React.FC = () => {
               }}
             />
 
-            <DataTable
-              columns={getProductLevelWalletColumns()}
-              data={filteredTransactions}
-              customStyles={dashboardTableCustomStyles}
-              pagination
-              paginationPerPage={5}
-              paginationRowsPerPageOptions={[5, 10, 20]}
-              noDataComponent={
-                <Box sx={{ p: 4, textAlign: 'center' }}>
-                  <Typography sx={{ color: '#94A3B8', fontWeight: 600, fontSize: '0.88rem' }}>
-                    No Product Level transactions found
-                  </Typography>
-                </Box>
-              }
-            />
+            <Box sx={{ width: '100%', overflowX: 'auto', WebkitOverflowScrolling: 'touch' }}>
+              <DataTable
+                columns={getProductLevelWalletColumns()}
+                data={filteredTransactions}
+                customStyles={dashboardTableCustomStyles}
+                pagination
+                paginationPerPage={5}
+                paginationRowsPerPageOptions={[5, 10, 20]}
+                noDataComponent={
+                  <Box sx={{ p: 4, textAlign: 'center' }}>
+                    <Typography sx={{ color: '#94A3B8', fontWeight: 600, fontSize: '0.88rem' }}>
+                      No Product Level transactions found
+                    </Typography>
+                  </Box>
+                }
+              />
+            </Box>
           </Box>
         </Collapse>
       </Card>

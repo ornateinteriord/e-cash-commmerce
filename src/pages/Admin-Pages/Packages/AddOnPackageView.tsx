@@ -80,15 +80,15 @@ const AddOnPackageView = () => {
 
   return (
     <>
-      <Typography variant="h4" sx={{ mx: '2rem', mb: '2rem', mt: '100px' }}>
+      <Typography variant="h4" sx={{ mx: { xs: 1.5, sm: 2.5, md: '2rem' }, mb: { xs: 2, md: '2rem' }, mt: { xs: 2, sm: 4, md: '100px' }, fontSize: { xs: '1.35rem', sm: '1.75rem', md: '2.125rem' }, fontWeight: 700 }}>
         Manage Add-On Packages
       </Typography>
 
       {/* CREATE PACKAGE FORM */}
-      <Card sx={{ margin: '2rem', mt: 2, boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)' }}>
+      <Card sx={{ m: { xs: 1.5, sm: 2.5, md: '2rem' }, mt: 2, boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)' }}>
         <CardContent>
           <div style={{ marginBottom: "1rem", color: "#000", fontWeight: "bold", fontSize: "1.25rem"     }}>Create New Add-On Package</div>
-          <div style={{ padding: "0 1rem 1rem 1rem" }}>
+          <div style={{ padding: "0 0.25rem 1rem 0.25rem" }}>
             <form onSubmit={handleSubmit}>
                 <Grid container spacing={3}>
                   <Grid item xs={12} md={6}>
@@ -153,10 +153,10 @@ const AddOnPackageView = () => {
       </Card>
 
       {/* DIRECT PACKAGE ASSIGNMENT */}
-      <Card sx={{ margin: '2rem', mt: 2, boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)' }}>
+      <Card sx={{ m: { xs: 1.5, sm: 2.5, md: '2rem' }, mt: 2, boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)' }}>
         <CardContent>
           <div style={{ marginBottom: "1rem", color: "#000", fontWeight: "bold", fontSize: "1.25rem"     }}>Assign Add-On Package to Vendor</div>
-          <div style={{ padding: "0 1rem 1rem 1rem" }}>
+          <div style={{ padding: "0 0.25rem 1rem 0.25rem" }}>
             <form onSubmit={handleAssignSubmit}>
                 <Grid container spacing={3}>
                   <Grid item xs={12} md={6}>
@@ -205,10 +205,10 @@ const AddOnPackageView = () => {
       </Card>
 
       {/* PACKAGE LIST */}
-      <Card sx={{ margin: '2rem', mt: 2 }}>
+      <Card sx={{ m: { xs: 1.5, sm: 2.5, md: '2rem' }, mt: 2 }}>
         <CardContent>
           <div style={{ marginBottom: "1rem", color: "#000", fontWeight: "bold", fontSize: "1.25rem"     }}>Available Add-On Packages</div>
-          <div style={{ padding: "0 1rem 1rem 1rem" }}>
+          <div style={{ padding: "0 0.25rem 1rem 0.25rem", width: '100%', overflowX: 'auto', WebkitOverflowScrolling: 'touch' }}>
             <DataTable
                 columns={columns}
                 data={packages || []}

@@ -1,7 +1,7 @@
 import { useState, useMemo } from 'react';
 import DataTable from 'react-data-table-component';
 import { Card, CardContent, TextField, Box, Typography } from '@mui/material';
-import { DASHBOARD_CUTSOM_STYLE, extractTransactionAmount } from '../../../utils/DataTableColumnsProvider';
+import { DASHBOARD_CUTSOM_STYLE, extractTransactionAmount, formatSourceVendorNameAndCode } from '../../../utils/DataTableColumnsProvider';
 import { useGetTransactionDetails } from '../../../api/Memeber';
 import { getFormattedDate } from '../../../utils/common';
 
@@ -65,8 +65,9 @@ const SingleLevelIncomeHistory = () => {
           id: transaction._id || transaction.transaction_id,
           date: transaction.transaction_date || transaction.createdAt,
           payoutLevel: transaction.transaction_type || 'Daily Incentive',
-          memberName: transaction.related_member_name || (transaction.member_id ? 'Self' : '-'),
+          memberName: transaction.related_member_name || transaction.Name || (transaction.member_id ? 'Self' : '-'),
           memberId: transaction.related_member_id || (extractedMemberId !== 'N/A' ? extractedMemberId : (transaction.member_id || '-')),
+          memberCode: transaction.related_member_code || (extractedMemberId !== 'N/A' ? extractedMemberId : (transaction.member_code || transaction.member_id || '-')),
           amount: totalAmount.toFixed(2),
           description: transaction.description || transaction.transaction_type || 'Daily Incentive',
           transactionType: transaction.transaction_type || 'Daily Incentive',
@@ -96,6 +97,18 @@ const SingleLevelIncomeHistory = () => {
       selector: (row: any) => getFormattedDate(row.date),
       sortable: true,
       minWidth: "120px",
+    },
+    {
+      name: "Vendor Name (ID)",
+      selector: (row: any) => formatSourceVendorNameAndCode(row),
+      sortable: true,
+      minWidth: "185px",
+      wrap: true,
+      cell: (row: any) => (
+        <span style={{ fontWeight: 700, color: "#0284c7", fontSize: "0.84rem" }}>
+          {formatSourceVendorNameAndCode(row)}
+        </span>
+      ),
     },
     {
       name: "Description",
@@ -148,7 +161,7 @@ const SingleLevelIncomeHistory = () => {
 
   if (isError) {
     return (
-      <Card sx={{ margin: '2rem', mt: 10 }}>
+      <Card sx={{ m: { xs: 1.5, sm: 2.5, md: '2rem' }, mt: { xs: 2, sm: 4, md: 10 } }}>
         <CardContent>
           <div style={{ padding: '24px', textAlign: 'center', color: 'red' }}>
             Error loading daily incentive data: {(error as any)?.message}
@@ -159,7 +172,7 @@ const SingleLevelIncomeHistory = () => {
   }
 
   return (
-    <Card sx={{ margin: { xs: '1rem', md: '2rem' }, mt: { xs: 8, md: 10 }, bgcolor: '#F8FAFC', border: '1px solid #E2E8F0', borderRadius: '16px' }}>
+    <Card sx={{ m: { xs: 1.5, sm: 2.5, md: '2rem' }, mt: { xs: 2, sm: 4, md: 10 }, bgcolor: '#F8FAFC', border: '1px solid #E2E8F0', borderRadius: '16px' }}>
       <CardContent>
         <Box sx={{ display: 'flex', flexDirection: { xs: 'column', sm: 'row' }, justifyContent: 'space-between', alignItems: { sm: 'center' }, gap: 2, mb: 2 }}>
           <Typography sx={{ color: '#0F172A', fontWeight: 800, fontSize: { xs: '1.1rem', sm: '1.25rem' } }}>

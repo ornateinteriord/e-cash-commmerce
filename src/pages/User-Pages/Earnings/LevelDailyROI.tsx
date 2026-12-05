@@ -11,8 +11,6 @@ import {
   ToggleButtonGroup,
   Chip,
   LinearProgress,
-  Paper,
-  Pagination,
   useTheme,
   useMediaQuery,
 } from '@mui/material';
@@ -20,7 +18,7 @@ import PaymentsIcon from '@mui/icons-material/Payments';
 import AutorenewIcon from '@mui/icons-material/Autorenew';
 import TrendingUpIcon from '@mui/icons-material/TrendingUp';
 import DataTable from 'react-data-table-component';
-import { DASHBOARD_CUTSOM_STYLE, extractTransactionAmount, formatVendorDescription, formatVendorCode } from '../../../utils/DataTableColumnsProvider';
+import { DASHBOARD_CUTSOM_STYLE, extractTransactionAmount, formatVendorDescription, formatVendorCode, formatSourceVendorNameAndCode } from '../../../utils/DataTableColumnsProvider';
 import { getFormattedDate } from '../../../utils/common';
 import { useGetTransactionDetails, useGetMemberLevelRoiSchedules } from '../../../api/Memeber';
 
@@ -50,8 +48,6 @@ const LevelDailyROI = () => {
 
   const [searchQuery, setSearchQuery] = useState('');
   const [viewMode, setViewMode] = useState<'transactions' | 'schedules'>('transactions');
-  const [mobilePage, setMobilePage] = useState(1);
-  const mobilePageSize = 10;
 
   const memberId = localStorage.getItem('memberId') || '';
 
@@ -103,6 +99,8 @@ const LevelDailyROI = () => {
     return (
       (tx.description && tx.description.toLowerCase().includes(q)) ||
       (tx.related_member_id && tx.related_member_id.toLowerCase().includes(q)) ||
+      (tx.related_member_name && tx.related_member_name.toLowerCase().includes(q)) ||
+      (tx.related_member_code && tx.related_member_code.toLowerCase().includes(q)) ||
       (tx.level && tx.level.toString().includes(q)) ||
       (tx.transaction_id && tx.transaction_id.toLowerCase().includes(q))
     );
@@ -115,17 +113,10 @@ const LevelDailyROI = () => {
     return (
       (s.from_member_id && s.from_member_id.toLowerCase().includes(q)) ||
       (s.from_member_name && s.from_member_name.toLowerCase().includes(q)) ||
+      (s.from_member_code && s.from_member_code.toLowerCase().includes(q)) ||
       (s.level && s.level.toString().includes(q))
     );
   });
-
-  // Pagination for mobile card view
-  const currentMobileList = viewMode === 'transactions' ? filteredTxs : filteredSchedules;
-  const totalMobilePages = Math.max(1, Math.ceil(currentMobileList.length / mobilePageSize));
-  const paginatedMobileList = currentMobileList.slice(
-    (mobilePage - 1) * mobilePageSize,
-    mobilePage * mobilePageSize
-  );
 
   const transactionColumns = [
     {
@@ -150,10 +141,16 @@ const LevelDailyROI = () => {
       width: '110px',
     },
     {
-      name: 'From Vendor',
-      selector: (row: any) => row.related_member_code || formatVendorCode(row.related_member_id),
+      name: 'Vendor Name (ID)',
+      selector: (row: any) => formatSourceVendorNameAndCode(row),
       sortable: true,
-      width: '140px',
+      minWidth: '185px',
+      wrap: true,
+      cell: (row: any) => (
+        <Typography sx={{ fontWeight: 700, color: '#0284c7', fontSize: '0.84rem' }}>
+          {formatSourceVendorNameAndCode(row)}
+        </Typography>
+      ),
     },
     {
       name: 'Description',
@@ -201,10 +198,16 @@ const LevelDailyROI = () => {
       sortable: true,
     },
     {
-      name: 'From Investor',
+      name: 'Vendor Name (ID)',
       selector: (row: any) => `${row.from_member_name || '-'} (${row.from_member_code || formatVendorCode(row.from_member_id)})`,
       sortable: true,
-      minWidth: '160px',
+      minWidth: '185px',
+      wrap: true,
+      cell: (row: any) => (
+        <Typography sx={{ fontWeight: 700, color: '#0284c7', fontSize: '0.84rem' }}>
+          {row.from_member_name || '-'} ({row.from_member_code || formatVendorCode(row.from_member_id)})
+        </Typography>
+      ),
     },
     {
       name: 'Downline Package',
@@ -477,7 +480,6 @@ const LevelDailyROI = () => {
               onChange={(_, val) => {
                 if (val) {
                   setViewMode(val);
-                  setMobilePage(1);
                 }
               }}
               size="small"
@@ -520,7 +522,6 @@ const LevelDailyROI = () => {
               value={searchQuery}
               onChange={(e) => {
                 setSearchQuery(e.target.value);
-                setMobilePage(1);
               }}
               sx={{
                 width: { xs: '100%', sm: 260 },
@@ -533,222 +534,24 @@ const LevelDailyROI = () => {
             />
           </Box>
 
-          {/* Conditional Layout: Mobile Cards vs Desktop DataTable */}
-          {isMobile ? (
-            /* MOBILE VIEW: Ultra-Crisp Responsive Cards */
-            <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.4 }}>
-              {paginatedMobileList.length === 0 ? (
+          {/* Unified DataTable View (Responsive Horizontal Scroll on All Screens) */}
+          <Box sx={{ overflowX: 'auto', width: '100%', WebkitOverflowScrolling: 'touch' }}>
+            <DataTable
+              columns={viewMode === 'transactions' ? transactionColumns : scheduleColumns}
+              data={viewMode === 'transactions' ? filteredTxs : filteredSchedules}
+              customStyles={DASHBOARD_CUTSOM_STYLE}
+              pagination
+              paginationPerPage={isMobile ? 10 : 15}
+              paginationRowsPerPageOptions={[10, 15, 25, 50]}
+              responsive
+              highlightOnHover
+              noDataComponent={
                 <Box sx={{ p: 4, textAlign: 'center', color: '#64748b' }}>
                   {isTxError || isSchError ? 'Error loading data' : 'No Vendor Level Benefits records found'}
                 </Box>
-              ) : viewMode === 'transactions' ? (
-                /* Mobile Daily Payout Transaction Cards */
-                paginatedMobileList.map((tx: any, idx: number) => (
-                  <Paper
-                    key={tx.transaction_id || tx._id || idx}
-                    elevation={0}
-                    sx={{
-                      p: 1.8,
-                      borderRadius: '16px',
-                      border: '1px solid #e2e8f0',
-                      bgcolor: '#ffffff',
-                      boxShadow: '0 2px 8px rgba(0,0,0,0.03)',
-                      display: 'flex',
-                      flexDirection: 'column',
-                      gap: 1.2,
-                    }}
-                  >
-                    {/* Top Row: Level & Date */}
-                    <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                      <Chip
-                        label={`Level ${tx.level || 1}`}
-                        size="small"
-                        sx={{
-                          fontWeight: 800,
-                          fontSize: '0.72rem',
-                          height: 24,
-                          ...getLevelBadgeStyles(tx.level || 1),
-                        }}
-                      />
-                      <Typography sx={{ fontSize: '0.75rem', color: '#64748b', fontWeight: 600 }}>
-                        {getFormattedDate(tx.transaction_date || tx.createdAt)}
-                      </Typography>
-                    </Box>
-
-                    {/* Middle Row: Description & Amount */}
-                    <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 1.2 }}>
-                      <Box sx={{ flex: 1, minWidth: 0 }}>
-                        <Typography sx={{ fontSize: '0.88rem', fontWeight: 700, color: '#1e293b', lineHeight: 1.3 }}>
-                          {formatVendorDescription(tx.description || 'Vendor Level Benefits')}
-                        </Typography>
-                        {tx.related_member_id && (
-                          <Typography sx={{ fontSize: '0.75rem', color: '#64748b', mt: 0.3 }}>
-                            From: <strong style={{ color: '#0f172a' }}>{tx.related_member_code || formatVendorCode(tx.related_member_id)}</strong>
-                          </Typography>
-                        )}
-                        {tx.transaction_id && (
-                          <Typography sx={{ fontSize: '0.7rem', color: '#94a3b8', fontFamily: 'monospace', mt: 0.2 }}>
-                            ID: {tx.transaction_id}
-                          </Typography>
-                        )}
-                      </Box>
-
-                      <Typography sx={{ fontSize: '1.15rem', fontWeight: 900, color: '#059669', whiteSpace: 'nowrap' }}>
-                        +₹{extractTransactionAmount(tx).toFixed(2)}
-                      </Typography>
-                    </Box>
-
-                    {/* Bottom Row: Status */}
-                    <Box sx={{ display: 'flex', justifyContent: 'flex-end', pt: 0.8, borderTop: '1px dashed #f1f5f9' }}>
-                      <Chip
-                        label={tx.status || 'Completed'}
-                        size="small"
-                        color="success"
-                        variant="outlined"
-                        sx={{ fontWeight: 800, height: 22, fontSize: '0.68rem' }}
-                      />
-                    </Box>
-                  </Paper>
-                ))
-              ) : (
-                /* Mobile 100-Day Schedule Cards */
-                paginatedMobileList.map((sch: any, idx: number) => {
-                  const count = sch.payout_count || 0;
-                  const target = sch.target_days || 100;
-                  const percent = Math.min(100, Math.round((count / target) * 100));
-
-                  return (
-                    <Paper
-                      key={sch.schedule_id || sch._id || idx}
-                      elevation={0}
-                      sx={{
-                        p: 1.8,
-                        borderRadius: '16px',
-                        border: '1px solid #e0e7ff',
-                        bgcolor: '#ffffff',
-                        boxShadow: '0 2px 8px rgba(79, 70, 229, 0.04)',
-                        display: 'flex',
-                        flexDirection: 'column',
-                        gap: 1.4,
-                      }}
-                    >
-                      {/* Top Row: Level & Status */}
-                      <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                        <Chip
-                          label={`Level ${sch.level} (${sch.total_percentage}%)`}
-                          size="small"
-                          sx={{ fontWeight: 800, bgcolor: '#e0e7ff', color: '#4338ca', fontSize: '0.74rem' }}
-                        />
-                        <Chip
-                          label={sch.status || 'Active'}
-                          size="small"
-                          color={sch.status === 'Completed' ? 'success' : 'primary'}
-                          sx={{ fontWeight: 800, height: 24, fontSize: '0.72rem' }}
-                        />
-                      </Box>
-
-                      {/* Investor Info & Daily Amount */}
-                      <Box sx={{
-                        display: 'flex',
-                        justifyContent: 'space-between',
-                        alignItems: 'center',
-                        bgcolor: '#f8fafc',
-                        p: 1.2,
-                        borderRadius: '12px'
-                      }}>
-                        <Box sx={{ minWidth: 0, pr: 1 }}>
-                          <Typography sx={{ fontSize: '0.7rem', color: '#64748b', fontWeight: 600, textTransform: 'uppercase' }}>
-                            Downline Investor
-                          </Typography>
-                          <Typography sx={{ fontSize: '0.85rem', fontWeight: 800, color: '#1e293b', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                            {sch.from_member_name || '-'} ({sch.from_member_code || formatVendorCode(sch.from_member_id)})
-                          </Typography>
-                          <Typography sx={{ fontSize: '0.74rem', color: '#64748b', mt: 0.2 }}>
-                            Package: <strong style={{ color: '#0f172a' }}>₹{parseFloat(sch.package_amount || 0).toLocaleString()}</strong>
-                          </Typography>
-                        </Box>
-
-                        <Box sx={{ textAlign: 'right', flexShrink: 0 }}>
-                          <Typography sx={{ fontSize: '0.7rem', color: '#64748b', fontWeight: 600, textTransform: 'uppercase' }}>
-                            Daily Payout
-                          </Typography>
-                          <Typography sx={{ fontSize: '1rem', fontWeight: 900, color: '#2563eb' }}>
-                            ₹{parseFloat(sch.daily_amount || 0).toFixed(2)}
-                          </Typography>
-                          <Typography sx={{ fontSize: '0.68rem', color: '#94a3b8' }}>/ day</Typography>
-                        </Box>
-                      </Box>
-
-                      {/* Progress Bar & Contract Totals */}
-                      <Box>
-                        <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 0.5 }}>
-                          <Typography sx={{ fontSize: '0.75rem', fontWeight: 700, color: '#475569' }}>
-                            Day {count} of {target}
-                          </Typography>
-                          <Typography sx={{ fontSize: '0.75rem', fontWeight: 800, color: '#2563eb' }}>
-                            {percent}%
-                          </Typography>
-                        </Box>
-                        <LinearProgress
-                          variant="determinate"
-                          value={percent}
-                          sx={{
-                            height: 7,
-                            borderRadius: 4,
-                            bgcolor: '#e2e8f0',
-                            '& .MuiLinearProgress-bar': {
-                              bgcolor: percent >= 100 ? '#10b981' : '#3b82f6',
-                              borderRadius: 4,
-                            },
-                          }}
-                        />
-                        <Box sx={{ display: 'flex', justifyContent: 'space-between', mt: 0.8 }}>
-                          <Typography sx={{ fontSize: '0.72rem', color: '#64748b' }}>
-                            Paid: <strong style={{ color: '#059669' }}>₹{parseFloat(sch.total_paid || 0).toLocaleString()}</strong>
-                          </Typography>
-                          <Typography sx={{ fontSize: '0.72rem', color: '#64748b' }}>
-                            Target: <strong style={{ color: '#1e293b' }}>₹{parseFloat(sch.total_amount || 0).toLocaleString()}</strong>
-                          </Typography>
-                        </Box>
-                      </Box>
-                    </Paper>
-                  );
-                })
-              )}
-
-              {/* Mobile Pagination */}
-              {totalMobilePages > 1 && (
-                <Box sx={{ display: 'flex', justifyContent: 'center', pt: 1.5 }}>
-                  <Pagination
-                    count={totalMobilePages}
-                    page={mobilePage}
-                    onChange={(_, page) => setMobilePage(page)}
-                    color="primary"
-                    size="small"
-                  />
-                </Box>
-              )}
-            </Box>
-          ) : (
-            /* DESKTOP / TABLET VIEW: Full DataTable with Horizontal Overflow Support */
-            <Box sx={{ overflowX: 'auto', width: '100%', WebkitOverflowScrolling: 'touch' }}>
-              <DataTable
-                columns={viewMode === 'transactions' ? transactionColumns : scheduleColumns}
-                data={viewMode === 'transactions' ? filteredTxs : filteredSchedules}
-                customStyles={DASHBOARD_CUTSOM_STYLE}
-                pagination
-                paginationPerPage={15}
-                paginationRowsPerPageOptions={[10, 15, 25, 50]}
-                responsive
-                highlightOnHover
-                noDataComponent={
-                  <Box sx={{ p: 4, textAlign: 'center', color: '#64748b' }}>
-                    {isTxError || isSchError ? 'Error loading data' : 'No Vendor Level Benefits records found'}
-                  </Box>
-                }
-              />
-            </Box>
-          )}
+              }
+            />
+          </Box>
         </CardContent>
       </Card>
     </Box>

@@ -66,11 +66,11 @@ const ROIBenifits = () => {
         </Typography>
       </Box>
 
-      <Card sx={{ margin: "1rem", mt: 2 }}>
+      <Card sx={{ m: { xs: 1.5, sm: 2 }, mt: 2 }}>
         <CardContent>
           <div style={{ marginBottom: "1rem", color: "#000", fontWeight: "bold", fontSize: "1.25rem"     }}>List of ROI Benefits ({filteredData.length})</div>
           <Box
-                style={{
+                sx={{
                   display: "flex",
                   gap: "1rem",
                   justifyContent: "flex-end",
@@ -82,19 +82,21 @@ const ROIBenifits = () => {
                   placeholder="Search..."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  sx={{ minWidth: 200 }}
+                  sx={{ width: { xs: '100%', sm: 220 } }}
                 />
               </Box>
-              <DataTable
-                columns={getAdminAggregatedIncomeColumns()}
-                data={filteredData}
-                pagination
-                customStyles={DASHBOARD_CUTSOM_STYLE}
-                paginationPerPage={25}
-                paginationRowsPerPageOptions={[25, 50, 100]}
-                highlightOnHover
-                noDataComponent={noDataComponent}
-              />
+              <Box sx={{ width: '100%', overflowX: 'auto', WebkitOverflowScrolling: 'touch' }}>
+                <DataTable
+                  columns={getAdminAggregatedIncomeColumns()}
+                  data={filteredData}
+                  pagination
+                  customStyles={DASHBOARD_CUTSOM_STYLE}
+                  paginationPerPage={25}
+                  paginationRowsPerPageOptions={[25, 50, 100]}
+                  highlightOnHover
+                  noDataComponent={noDataComponent}
+                />
+              </Box>
         </CardContent>
       </Card>
     </>

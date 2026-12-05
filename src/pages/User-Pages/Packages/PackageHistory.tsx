@@ -22,13 +22,13 @@ const PackageHistory = () => {
 
   return (
     <Card sx={{
-      margin: isMobile ? '1rem' : '2rem',
-      backgroundcolor: '#0F172A',
-      mt: 10
+      m: isMobile ? '0.75rem' : '2rem',
+      mt: { xs: 2, sm: 4, md: 10 }
     }}>
       <CardContent sx={{ padding: isMobile ? '12px' : '24px' }}>
         <div style={{ marginBottom: "1rem", color: "#000", fontWeight: "bold", fontSize: "1.25rem"     }}>Package History</div>
-          <DataTable
+          <div style={{ width: '100%', overflowX: 'auto', WebkitOverflowScrolling: 'touch' }}>
+            <DataTable
               columns={getUserPackageHistoryColumns()}
               data={filteredData}
               pagination
@@ -49,10 +49,12 @@ const PackageHistory = () => {
                     size="small"
                     onChange={(e) => setSearchQuery(e.target.value)}
                     value={searchQuery}
+                    sx={{ width: isMobile ? '100%' : 'auto' }}
                   />
                 </div>
               }
             />
+          </div>
       </CardContent>
     </Card>
   );

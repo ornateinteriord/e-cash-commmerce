@@ -1,4 +1,4 @@
-import { Suspense, lazy, useState } from 'react';
+import { Suspense, lazy, useState, useEffect } from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { ToastContainer } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
@@ -297,7 +297,9 @@ const queryClient = new QueryClient({
 });
 
 function App() {
-  const [isOpen, setIsOpen] = useState(() => window.innerWidth > 768);
+  const [isOpen, setIsOpen] = useState(() =>
+    typeof window !== 'undefined' ? window.innerWidth >= 900 : true
+  );
 
   return (
     <ThemeProvider theme={theme}>
@@ -307,7 +309,7 @@ function App() {
           <ToastContainer
             toastClassName="bg-white shadow-lg rounded-xl p-4"
             className="text-sm"
-            style={{ width: 'auto', minWidth: '25rem' }} />
+            style={{ width: 'auto', maxWidth: 'calc(100vw - 24px)' }} />
           <Router>
             <ScrollToTop />
             <Suspense fallback={<LoadingComponent />}>
@@ -341,8 +343,24 @@ const RoutesProvider = ({
   const isAdmin01 = userRole === "ADMIN_01";
   const showSidebar = isAdmin || isAgent || isAdmin01;
   const isMobile = useMediaQuery('(max-width: 899px)');
+  const location = useLocation();
+
+  useEffect(() => {
+    if (isMobile) {
+      setIsOpen(false);
+    } else {
+      setIsOpen(true);
+    }
+  }, [isMobile, setIsOpen]);
+
+  useEffect(() => {
+    if (isMobile) {
+      setIsOpen(false);
+    }
+  }, [location.pathname, isMobile, setIsOpen]);
 
   const showPublicNavbar = ShouldShowPublicNavbar();
+  const showUserBottomNav = userRole === "USER" && isLoggedIn && !location.pathname.includes('/user/chat');
 
   return (
     <>
@@ -357,9 +375,10 @@ const RoutesProvider = ({
       <div
         style={{
           display: "flex",
-          maxWidth: "100vw",
-          overflowX: "hidden",
-          minHeight: "100vh",
+          width: "100%",
+          maxWidth: "100%",
+          overflowX: "clip",
+          minHeight: "100dvh",
           position: "relative"
         }}
       >
@@ -394,17 +413,21 @@ const RoutesProvider = ({
           className="content-wrapper"
           style={{
             flex: 1,
+            minWidth: 0,
             marginLeft: !hideSidebar && showSidebar && isOpen && !isMobile ? "250px" : "0",
 
             transition: "margin-left 0.3s ease-in-out",
             width: "100%",
-            overflowX: "hidden",
+            maxWidth: "100%",
+            overflowX: "clip",
             // Transparent on public pages so Login/Register bg fills the whole screen
             backgroundColor: (hideNavbar || document.body.className.includes("theme-")) ? "transparent" : "inherit",
-            minHeight: "100vh",
+            minHeight: "100dvh",
             // No padding offset when navbar is hidden (public pages)
-            paddingTop: hideNavbar ? "0" : (!hideSidebar ? (isMobile ? "56px" : "64px") : "0"),
-            paddingBottom: !isAdmin && isLoggedIn ? "10px" : "0"
+            paddingTop: hideNavbar ? "0" : (!hideSidebar ? (isMobile ? "58px" : "64px") : "0"),
+            paddingBottom: isMobile && showUserBottomNav
+              ? "calc(76px + env(safe-area-inset-bottom, 0px))"
+              : (!isAdmin && isLoggedIn ? "16px" : "0")
           }}
         >
           <Routes>
@@ -711,7 +734,7 @@ const RoutesProvider = ({
           {hideSidebar && shouldShowFooter && <Footer />}
         </div>
       </div>
-      {!isAdmin && isLoggedIn && (
+      {userRole === "USER" && isLoggedIn && (
         <Suspense fallback={null}>
           <MobileBottomNav />
         </Suspense>

@@ -71,17 +71,19 @@ const Navbar = ({ shouldHide, onToggleSidebar }: NavbarProps) => {
         }}
       >
         <Toolbar sx={{ 
+          minHeight: { xs: '58px !important', md: '64px !important' },
           height: { xs: 58, md: 64 }, 
-          px: { xs: 2, md: 3 }, 
+          px: { xs: 1, sm: 2, md: 3 }, 
           display: 'flex', 
           justifyContent: 'space-between',
-          alignItems: 'center'
+          alignItems: 'center',
+          gap: { xs: 0.5, sm: 1 }
         }}>
           {isLoggedIn && userRole === "USER" ? (
             // USER mobile-app style layout
             <>
               {/* Left Side: Back Button (if inner page) + Avatar with Name & Menu Trigger */}
-              <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+              <Box sx={{ display: 'flex', alignItems: 'center', gap: { xs: 0.5, sm: 1 }, minWidth: 0 }}>
                 {!isUserDashboard && (
                   <IconButton
                     onClick={() => {
@@ -96,8 +98,8 @@ const Navbar = ({ shouldHide, onToggleSidebar }: NavbarProps) => {
                       color: "#1F333B",
                       bgcolor: "rgba(31, 51, 59, 0.05)",
                       border: "1px solid #E2E8F0",
-                      borderRadius: "12px",
-                      p: { xs: 0.8, sm: 1 },
+                      borderRadius: "10px",
+                      p: { xs: 0.65, sm: 1 },
                       transition: "all 0.2s ease",
                       '&:hover': {
                         bgcolor: "rgba(254, 128, 1, 0.12)",
@@ -105,7 +107,7 @@ const Navbar = ({ shouldHide, onToggleSidebar }: NavbarProps) => {
                       }
                     }}
                   >
-                    <ArrowLeft size={20} />
+                    <ArrowLeft size={18} />
                   </IconButton>
                 )}
 
@@ -115,9 +117,10 @@ const Navbar = ({ shouldHide, onToggleSidebar }: NavbarProps) => {
                     cursor: 'pointer', 
                     display: 'flex', 
                     alignItems: 'center', 
-                    gap: 1.2,
-                    padding: '4px 8px',
+                    gap: { xs: 0.6, sm: 1.2 },
+                    padding: { xs: '3px 6px', sm: '4px 8px' },
                     borderRadius: '14px',
+                    minWidth: 0,
                     transition: 'all 0.2s ease',
                     '&:hover': {
                       bgcolor: 'rgba(254, 128, 1, 0.08)'
@@ -126,8 +129,8 @@ const Navbar = ({ shouldHide, onToggleSidebar }: NavbarProps) => {
                 >
                   <Avatar
                     sx={{
-                      width: { xs: 38, md: 42 },
-                      height: { xs: 38, md: 42 },
+                      width: { xs: 34, sm: 38, md: 42 },
+                      height: { xs: 34, sm: 38, md: 42 },
                       bgcolor: '#FFFFFF',
                       border: '2px solid #FE8001',
                       boxShadow: '0 3px 10px rgba(254, 128, 1, 0.25)',
@@ -169,15 +172,17 @@ const Navbar = ({ shouldHide, onToggleSidebar }: NavbarProps) => {
                 alt="E-shopy Logo"
                 onClick={() => navigate('/user/dashboard')}
                 sx={{
-                  height: { xs: 30, sm: 36, md: 40 },
+                  height: { xs: 28, sm: 34, md: 40 },
+                  maxWidth: { xs: 112, sm: 160, md: 200 },
                   cursor: 'pointer',
                   objectFit: 'contain',
                   display: 'block',
+                  flexShrink: 1,
                 }}
               />
 
               {/* Right Side: Scanner, Support Chat & Logout Buttons */}
-              <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+              <Box sx={{ display: 'flex', alignItems: 'center', gap: { xs: 0.6, sm: 1 }, flexShrink: 0 }}>
                 {/* 1. QR Scanner Icon - Commented out */}
                 {/* <IconButton
                   onClick={() => navigate('/user/my-qr')}
@@ -342,9 +347,9 @@ const Navbar = ({ shouldHide, onToggleSidebar }: NavbarProps) => {
                 {isLoggedIn && (
                   <IconButton
                     onClick={handleLogout}
-                    sx={{ color: "#EF4444", ml: 1, '&:hover': { bgcolor: 'rgba(239, 68, 68, 0.1)' } }}
+                    sx={{ color: "#EF4444", ml: { xs: 0.2, sm: 1 }, p: { xs: 0.7, sm: 1 }, '&:hover': { bgcolor: 'rgba(239, 68, 68, 0.1)' } }}
                   >
-                    <LogOutIcon size={22} />
+                    <LogOutIcon size={20} />
                   </IconButton>
                 )}
               </Box>
@@ -366,7 +371,8 @@ const Navbar = ({ shouldHide, onToggleSidebar }: NavbarProps) => {
               borderRadius: '16px',
               mt: 1.5,
               p: 0.5,
-              minWidth: '240px',
+              minWidth: { xs: '220px', sm: '240px' },
+              maxWidth: 'calc(100vw - 24px)',
               border: '1px solid #E2E8F0',
               boxShadow: '0 10px 30px -5px rgba(31, 51, 59, 0.12), 0 8px 10px -6px rgba(31, 51, 59, 0.06)',
               '& .MuiMenuItem-root': {

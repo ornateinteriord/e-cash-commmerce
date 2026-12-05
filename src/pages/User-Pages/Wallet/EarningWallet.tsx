@@ -64,7 +64,7 @@ const EarningWallet: React.FC = () => {
     table: {
       style: {
         backgroundColor: '#ffffff',
-        minWidth: '650px',
+        minWidth: '880px',
       },
     },
     headRow: {
@@ -82,6 +82,7 @@ const EarningWallet: React.FC = () => {
         fontSize: '0.84rem',
         textTransform: 'uppercase' as const,
         letterSpacing: '0.5px',
+        whiteSpace: 'normal' as const,
         paddingLeft: '14px',
         paddingRight: '14px',
         borderRight: '1px solid rgba(255, 255, 255, 0.25)',
@@ -267,8 +268,8 @@ const EarningWallet: React.FC = () => {
         {/* Stats Grid */}
         <Box sx={{
           display: 'grid',
-          gridTemplateColumns: 'repeat(2, 1fr)',
-          gap: 1.5
+          gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
+          gap: { xs: 1.2, sm: 1.5 }
         }}>
           <Card sx={{ p: 2, borderRadius: '16px', bgcolor: '#FFFFFF', border: '1px solid #E2E8F0', boxShadow: '0 2px 10px rgba(0,0,0,0.03)' }}>
             <Typography variant="caption" sx={{ color: '#64748B', fontWeight: 700, textTransform: 'uppercase', display: 'block' }}>
@@ -641,20 +642,22 @@ const EarningWallet: React.FC = () => {
               />
             </Box>
 
-            <DataTable
-              columns={getEarningWalletColumns()}
-              data={filteredTransactions}
-              pagination
-              responsive
-              customStyles={dashboardTableCustomStyles}
-              noDataComponent={
-                <Box sx={{ py: 4, textAlign: 'center' }}>
-                  <Typography variant="body2" sx={{ color: '#94A3B8', fontWeight: 600 }}>
-                    No Earning transactions found
-                  </Typography>
-                </Box>
-              }
-            />
+            <Box sx={{ width: '100%', overflowX: 'auto', WebkitOverflowScrolling: 'touch' }}>
+              <DataTable
+                columns={getEarningWalletColumns()}
+                data={filteredTransactions}
+                pagination
+                responsive
+                customStyles={dashboardTableCustomStyles}
+                noDataComponent={
+                  <Box sx={{ py: 4, textAlign: 'center' }}>
+                    <Typography variant="body2" sx={{ color: '#94A3B8', fontWeight: 600 }}>
+                      No Earning transactions found
+                    </Typography>
+                  </Box>
+                }
+              />
+            </Box>
           </Box>
         </Collapse>
       </Card>
