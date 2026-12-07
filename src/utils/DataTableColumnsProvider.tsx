@@ -1545,7 +1545,7 @@ export const getRequestColumns = (approveTrasaction: (id: any) => void) => [
       <Button
         variant="contained"
         size="small"
-        onClick={() => approveTrasaction(row.transaction_id)}
+        onClick={() => approveTrasaction(row)}
         sx={{
           bgcolor: "#FE8001",
           color: "#FFFFFF",
@@ -1644,6 +1644,18 @@ export const getProccessedColumns = () => [
     },
     sortable: true,
     minWidth: "110px",
+  },
+  {
+    name: "Remarks",
+    selector: (row: any) => row.remarks || "-",
+    sortable: true,
+    minWidth: "170px",
+    wrap: true,
+    cell: (row: any) => (
+      <span style={{ color: row.remarks ? "#0F172A" : "#94A3B8", fontSize: "12.5px", whiteSpace: "normal", wordBreak: "break-word" }}>
+        {row.remarks || "-"}
+      </span>
+    ),
   },
   {
     name: "Status",

@@ -880,14 +880,24 @@ export const useGetApprovedWithdrawals = () => {
   });
 };
 
+export type ApproveWithdrawalPayload =
+  | string
+  | {
+      transactionId: string;
+      remarks?: string;
+    };
+
 export const useApproveWithdrawal = () => {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: async (transactionId: string) => {
-      return await put(`/user/approve-withdrawal/${transactionId}`);
+    mutationFn: async (payload: ApproveWithdrawalPayload) => {
+      const transactionId = typeof payload === 'string' ? payload : payload.transactionId;
+      const remarks = typeof payload === 'string' ? '' : (payload.remarks || '');
+      return await put(`/user/approve-withdrawal/${transactionId}`, { remarks });
     },
-    onMutate: async (transactionId) => {
+    onMutate: async (payload) => {
+      const transactionId = typeof payload === 'string' ? payload : payload.transactionId;
       await queryClient.cancelQueries({ queryKey: ['withdrawals', 'pending'] });
 
       const previousPending = queryClient.getQueryData(['withdrawals', 'pending']);

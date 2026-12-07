@@ -1,9 +1,9 @@
-import { Box, Button, Card, CardContent, Paper, Tab, Tabs, TextField, Typography, Chip, Stack, useMediaQuery, useTheme } from '@mui/material';
+import { Box, Button, Card, CardContent, Dialog, DialogActions, DialogContent, DialogTitle, Paper, Tab, Tabs, TextField, Typography, Chip, Stack, useMediaQuery, useTheme } from '@mui/material';
 import { useState, useMemo } from 'react';
 import { useLocation } from 'react-router-dom';
 import "./Payout.scss";
 import DataTable from "react-data-table-component";
-import { DASHBOARD_CUTSOM_STYLE, getProccessedColumns, getRequestColumns } from '../../../utils/DataTableColumnsProvider';
+import { DASHBOARD_CUTSOM_STYLE, formatVendorNameAndCode, getProccessedColumns, getRequestColumns } from '../../../utils/DataTableColumnsProvider';
 import { useApproveWithdrawal, useGetApprovedWithdrawals, useGetPendingWithdrawals } from '../../../api/Memeber';
 import { useGetCombinedPayouts, useProcessCombinedPayout } from '../../../api/Admin';
 import { getFormattedDate } from '../../../utils/common';
@@ -386,6 +386,40 @@ export const Requests = ({
 }) => {
   const { data: pending = [], isFetching } = useGetPendingWithdrawals();
   const { mutate: approveTransaction, isPending } = useApproveWithdrawal();
+  const [approveTarget, setApproveTarget] = useState<any>(null);
+  const [remarks, setRemarks] = useState('');
+
+  const handleOpenApproveDialog = (row: any) => {
+    setApproveTarget(row);
+    setRemarks('');
+  };
+
+  const handleCloseApproveDialog = () => {
+    if (isPending) return;
+    setApproveTarget(null);
+    setRemarks('');
+  };
+
+  const handleConfirmApprove = () => {
+    if (!approveTarget?.transaction_id) return;
+    approveTransaction(
+      {
+        transactionId: approveTarget.transaction_id,
+        remarks: remarks.trim(),
+      },
+      {
+        onSettled: () => {
+          setApproveTarget(null);
+          setRemarks('');
+        },
+      }
+    );
+  };
+
+  const getApproveAmount = (tx: any) => {
+    const gross = parseFloat(tx?.vw_debit) || parseFloat(tx?.ew_debit) || parseFloat(tx?.gross_amount) || parseFloat(tx?.net_amount) || 0;
+    return gross;
+  };
 
   // Filter only withdrawal requests
   const withdrawalRequests = useMemo(() => {
@@ -428,18 +462,135 @@ export const Requests = ({
     };
   }, [withdrawalRequests]);
 
-  const columns = useMemo(() => getRequestColumns(approveTransaction), [approveTransaction]);
+  const columns = useMemo(() => getRequestColumns(handleOpenApproveDialog), []);
 
   return (
-    <PayoutTable
-      data={withdrawalRequests}
-      columns={columns}
-      tabTitle={tabTitle}
-      loading={isFetching || isPending}
-      walletFilter={walletFilter}
-      setWalletFilter={setWalletFilter}
-      walletCounts={walletCounts}
-    />
+    <>
+      <PayoutTable
+        data={withdrawalRequests}
+        columns={columns}
+        tabTitle={tabTitle}
+        loading={isFetching || isPending}
+        walletFilter={walletFilter}
+        setWalletFilter={setWalletFilter}
+        walletCounts={walletCounts}
+      />
+
+      <Dialog
+        open={Boolean(approveTarget)}
+        onClose={handleCloseApproveDialog}
+        fullWidth
+        maxWidth="xs"
+        PaperProps={{
+          sx: {
+            borderRadius: '14px',
+            overflow: 'hidden',
+            border: '1px solid #E2E8F0',
+          },
+        }}
+      >
+        <DialogTitle
+          sx={{
+            bgcolor: '#0A2558',
+            color: '#FFFFFF',
+            fontWeight: 800,
+            fontSize: '1.05rem',
+            py: 1.75,
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+          }}
+        >
+          <span>Approve Payout</span>
+          <Typography variant="caption" sx={{ color: '#FED7AA', fontWeight: 700, fontFamily: 'monospace' }}>
+            {approveTarget?.transaction_id || ''}
+          </Typography>
+        </DialogTitle>
+
+        <DialogContent sx={{ pt: '18px !important', pb: 1.5 }}>
+          <Paper
+            variant="outlined"
+            sx={{
+              p: 1.5,
+              mb: 2,
+              borderRadius: '10px',
+              bgcolor: '#F8FAFC',
+              borderColor: '#E2E8F0',
+              display: 'flex',
+              flexDirection: 'column',
+              gap: 0.75,
+            }}
+          >
+            <Box sx={{ display: 'flex', justifyContent: 'space-between', gap: 1 }}>
+              <Typography variant="caption" sx={{ color: '#64748B', fontWeight: 700 }}>Vendor</Typography>
+              <Typography variant="body2" sx={{ fontWeight: 800, color: '#0A2558', textAlign: 'right' }}>
+                {approveTarget ? formatVendorNameAndCode(approveTarget) : '-'}
+              </Typography>
+            </Box>
+            <Box sx={{ display: 'flex', justifyContent: 'space-between', gap: 1 }}>
+              <Typography variant="caption" sx={{ color: '#64748B', fontWeight: 700 }}>Payable Amount</Typography>
+              <Typography variant="body1" sx={{ fontWeight: 900, color: '#15803D' }}>
+                ₹{getApproveAmount(approveTarget).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+              </Typography>
+            </Box>
+            <Box sx={{ display: 'flex', justifyContent: 'space-between', gap: 1 }}>
+              <Typography variant="caption" sx={{ color: '#64748B', fontWeight: 700 }}>Bank A/C • IFSC</Typography>
+              <Typography variant="caption" sx={{ fontWeight: 700, color: '#334155', fontFamily: 'monospace' }}>
+                {approveTarget?.memberDetails?.account_number || '-'} • {approveTarget?.memberDetails?.ifsc_code || '-'}
+              </Typography>
+            </Box>
+          </Paper>
+
+          <TextField
+            label="Remarks (Shown on Voucher)"
+            placeholder="Type UTR no., bank transfer mode, or payout note..."
+            value={remarks}
+            onChange={(e) => setRemarks(e.target.value)}
+            fullWidth
+            multiline
+            minRows={3}
+            autoFocus
+            sx={{
+              '& .MuiOutlinedInput-root': {
+                borderRadius: '10px',
+              },
+            }}
+          />
+        </DialogContent>
+
+        <DialogActions sx={{ px: 3, pb: 2.25, pt: 1, gap: 1 }}>
+          <Button
+            onClick={handleCloseApproveDialog}
+            disabled={isPending}
+            variant="outlined"
+            sx={{
+              textTransform: 'none',
+              fontWeight: 700,
+              borderRadius: '8px',
+              color: '#475569',
+              borderColor: '#CBD5E1',
+            }}
+          >
+            Cancel
+          </Button>
+          <Button
+            onClick={handleConfirmApprove}
+            disabled={isPending}
+            variant="contained"
+            sx={{
+              textTransform: 'none',
+              fontWeight: 800,
+              borderRadius: '8px',
+              bgcolor: '#FE8001',
+              '&:hover': { bgcolor: '#E06F00' },
+              px: 2.5,
+            }}
+          >
+            {isPending ? 'Approving...' : 'Confirm Payout'}
+          </Button>
+        </DialogActions>
+      </Dialog>
+    </>
   );
 };
 

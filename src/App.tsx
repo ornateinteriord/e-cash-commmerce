@@ -87,6 +87,7 @@ const AdminLevelDailyROI = lazy(
 );
 
 const AdminPayout = lazy(() => import("./pages/Admin-Pages/Payout/Payout"));
+const AdminPayoutVouchers = lazy(() => import("./pages/Admin-Pages/Payout/PayoutVouchers"));
 
 const AdminVendorTokens = lazy(
   () => import("./pages/Admin-Pages/Tokens/VendorTokens")
@@ -539,6 +540,7 @@ const RoutesProvider = ({
               />
 
               <Route path="/admin/payout" element={<AdminPayout />} />
+              <Route path="/admin/payout/vouchers" element={<AdminPayoutVouchers />} />
 
               {/* admin transaction routes */}
               <Route

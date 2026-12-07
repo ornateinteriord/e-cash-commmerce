@@ -10,6 +10,7 @@ const WithdrawPending: React.FC = () => {
   const { mutate: approveWithdrawal, isPending: isApproving } = useApproveWithdrawal();
   const [repayDialogOpen, setRepayDialogOpen] = useState(false);
   const [selectedTx, setSelectedTx] = useState<any>(null);
+  const [remarks, setRemarks] = useState('');
 
   // Filter only withdrawal requests
   const withdrawalRequests = (pending || []).filter((transaction: any) => {
@@ -24,23 +25,29 @@ const WithdrawPending: React.FC = () => {
 
   const handleRepayClick = (tx: any) => {
     setSelectedTx(tx);
+    setRemarks('');
     setRepayDialogOpen(true);
   };
 
   const handleConfirmRepay = () => {
     if (!selectedTx) return;
 
-    approveWithdrawal(selectedTx.transaction_id, {
-      onSuccess: () => {
-        setRepayDialogOpen(false);
-        setSelectedTx(null);
-      },
-      onError: (err: any) => {
-        toast.error(err.response?.data?.message || err.message || 'Failed to approve withdrawal');
-        setRepayDialogOpen(false);
-        setSelectedTx(null);
+    approveWithdrawal(
+      { transactionId: selectedTx.transaction_id, remarks: remarks.trim() },
+      {
+        onSuccess: () => {
+          setRepayDialogOpen(false);
+          setSelectedTx(null);
+          setRemarks('');
+        },
+        onError: (err: any) => {
+          toast.error(err.response?.data?.message || err.message || 'Failed to approve withdrawal');
+          setRepayDialogOpen(false);
+          setSelectedTx(null);
+          setRemarks('');
+        }
       }
-    });
+    );
   };
 
   return (
@@ -156,6 +163,17 @@ const WithdrawPending: React.FC = () => {
                 <Typography sx={{ fontWeight: 600, color: '#059669' }}>{formatVendorNameAndCode(selectedTx)}</Typography>
               </Box>
             </Box>
+
+            <TextField
+              label="Remarks (Shown on Voucher)"
+              placeholder="Type UTR no., bank transfer mode, or payout note..."
+              value={remarks}
+              onChange={(e) => setRemarks(e.target.value)}
+              fullWidth
+              multiline
+              minRows={2}
+              sx={{ mt: 2 }}
+            />
           </Box>
 
 

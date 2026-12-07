@@ -328,6 +328,11 @@ export const AdminSideBarMenuItems: SideBarMenuItemType[] = [
         path: "/admin/payout?wallet=PRODUCT_LEVEL",
         icon: <ReceiptLongIcon />,
       },
+      {
+        name: "Voucher",
+        path: "/admin/payout/vouchers",
+        icon: <ReceiptLongIcon />,
+      },
     ],
   },
   {

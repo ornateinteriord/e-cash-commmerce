@@ -29,7 +29,9 @@ import EmojiEventsIcon from '@mui/icons-material/EmojiEvents';
 import StorefrontIcon from '@mui/icons-material/Storefront';
 import ReceiptLongIcon from '@mui/icons-material/ReceiptLong';
 import ArrowForwardIcon from '@mui/icons-material/ArrowForward';
+import WorkspacePremiumIcon from '@mui/icons-material/WorkspacePremium';
 import DataTable, { TableColumn } from 'react-data-table-component';
+import { openVendorBondPrintWindow } from '../../../components/Bond/VendorBondCertificate';
 import {
   useGetAllMembersDetails,
   useGetAllTransactionDetails,
@@ -298,9 +300,16 @@ const VendorOverview: React.FC = () => {
       referral_benefits: 0,
       vendor_benefits: 0,
     };
+    const lifetimeTotals: Record<IncomeCategoryKey, number> = {
+      overall: 0,
+      daily_incentive: 0,
+      vendor_level_benefits: 0,
+      referral_benefits: 0,
+      vendor_benefits: 0,
+    };
 
     if (!selectedVendor || !Array.isArray(allTransactions)) {
-      return { buckets, totals, overallList: [] };
+      return { buckets, totals, lifetimeTotals, overallList: [] };
     }
 
     const overallList: any[] = [];
@@ -315,6 +324,15 @@ const VendorOverview: React.FC = () => {
       const txMemberId = String(tx.member_id || '').trim();
       if (!selectedVendorIds.has(txMemberId)) return;
 
+      const category = classifyIncomeTransaction(tx);
+      if (!category || category === 'overall') return;
+
+      const amt = extractTransactionAmount(tx);
+      if (amt <= 0) return;
+
+      lifetimeTotals[category] += amt;
+      lifetimeTotals.overall += amt;
+
       // Date range filter
       if (fromBound || toBound) {
         const txDate = parseAnyDate(tx.transaction_date || tx.createdAt);
@@ -322,12 +340,6 @@ const VendorOverview: React.FC = () => {
         if (fromBound && txDate < fromBound) return;
         if (toBound && txDate > toBound) return;
       }
-
-      const category = classifyIncomeTransaction(tx);
-      if (!category || category === 'overall') return;
-
-      const amt = extractTransactionAmount(tx);
-      if (amt <= 0) return;
 
       const enrichedTx = {
         ...tx,
@@ -351,7 +363,7 @@ const VendorOverview: React.FC = () => {
     overallList.sort(sortDesc);
     Object.values(buckets).forEach((arr) => arr.sort(sortDesc));
 
-    return { buckets, totals, overallList };
+    return { buckets, totals, lifetimeTotals, overallList };
   }, [selectedVendor, selectedVendorIds, allTransactions, fromDate, toDate]);
 
   // Filtered transactions matching the dropdown selection
@@ -784,13 +796,37 @@ const VendorOverview: React.FC = () => {
                       </Typography>
                     </Box>
 
-                    <Box sx={{ textAlign: { xs: 'left', sm: 'right' } }}>
-                      <Typography variant="caption" sx={{ color: '#64748b', fontWeight: 700, textTransform: 'uppercase' }}>
-                        Active Package
-                      </Typography>
-                      <Typography variant="h6" sx={{ fontWeight: 800, color: '#0a2558', fontSize: { xs: '1.05rem', sm: '1.25rem' } }}>
-                        ₹{Number(selectedVendor.package_value || selectedVendor.amount || 0).toLocaleString('en-IN')}
-                      </Typography>
+                    <Box sx={{ textAlign: { xs: 'left', sm: 'right' }, display: 'flex', flexDirection: 'column', alignItems: { xs: 'flex-start', sm: 'flex-end' }, gap: 0.8 }}>
+                      <Box>
+                        <Typography variant="caption" sx={{ color: '#64748b', fontWeight: 700, textTransform: 'uppercase' }}>
+                          Active Package
+                        </Typography>
+                        <Typography variant="h6" sx={{ fontWeight: 800, color: '#0a2558', fontSize: { xs: '1.05rem', sm: '1.25rem' } }}>
+                          ₹{Number(selectedVendor.package_value || selectedVendor.amount || 0).toLocaleString('en-IN')}
+                        </Typography>
+                      </Box>
+                      <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.8 }}>
+                        <Button
+                          size="small"
+                          variant="contained"
+                          startIcon={<WorkspacePremiumIcon sx={{ fontSize: 16 }} />}
+                          onClick={() => openVendorBondPrintWindow(selectedVendor)}
+                          sx={{
+                            background: 'linear-gradient(135deg, #FE8001 0%, #EA580C 100%)',
+                            color: '#ffffff',
+                            fontWeight: 700,
+                            fontSize: '0.78rem',
+                            textTransform: 'none',
+                            borderRadius: '8px',
+                            px: 1.6,
+                            py: 0.6,
+                            boxShadow: '0 2px 8px rgba(254,128,1,0.28)',
+                            '&:hover': { background: 'linear-gradient(135deg, #EA580C 0%, #C2410C 100%)' },
+                          }}
+                        >
+                          FD Bond
+                        </Button>
+                      </Box>
                     </Box>
                   </Box>
 
