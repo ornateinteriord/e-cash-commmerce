@@ -100,10 +100,10 @@ const parseMoment = (raw: any): moment.Moment | null => {
 
 // Light-gray full-page repeating "FD BOND" tiled SVG watermark
 const ESHOPY_WATERMARK_SVG_URI = `url("data:image/svg+xml,${encodeURIComponent(
-  `<svg xmlns="http://www.w3.org/2000/svg" width="210" height="120" viewBox="0 0 210 120">
-    <text x="105" y="65" text-anchor="middle" transform="rotate(-24 105 65)"
+  `<svg xmlns="http://www.w3.org/2000/svg" width="200" height="115" viewBox="0 0 200 115">
+    <text x="100" y="62" text-anchor="middle" transform="rotate(-24 100 62)"
       font-family="Arial Black, Roboto, sans-serif" font-size="18" font-weight="900"
-      letter-spacing="4" fill="#94a3b8" fill-opacity="0.11">FD BOND</text>
+      letter-spacing="4" fill="#94a3b8" fill-opacity="0.18">FD BOND</text>
   </svg>`
 )}")`;
 
@@ -263,8 +263,8 @@ export const generateVendorBondHtml = (
 ): string => {
   const stamp = buildEshopyStampSvg(106);
   const bars = buildGrowthBarsSvg();
-  const borderRepeatTop = Array.from({ length: 10 }).map(() => '<span>FD BOND</span>').join('');
-  const borderRepeatSide = Array.from({ length: 14 }).map(() => '<span>FD BOND</span>').join('');
+  const borderRepeatTop = Array.from({ length: 5 }).map(() => '<span>FD BOND</span>').join('');
+  const borderRepeatSide = Array.from({ length: 5 }).map(() => '<span>FD BOND</span>').join('');
 
   return `<!DOCTYPE html>
 <html lang="en">
@@ -297,9 +297,9 @@ export const generateVendorBondHtml = (
     overflow: hidden;
     display: flex; flex-direction: column;
   }
-  /* Full-page light gray repeating E SHOPY watermark */
+  /* Full-page light gray repeating FD BOND watermark across entire inside page */
   .sheet-wm {
-    position: absolute; inset: 0; pointer-events: none; z-index: 1;
+    position: absolute; inset: 0; pointer-events: none; z-index: 4;
     background-image: ${ESHOPY_WATERMARK_SVG_URI};
     background-repeat: repeat;
   }
@@ -902,8 +902,8 @@ const VendorBondCertificate: React.FC<VendorBondCertificateProps> = ({ vendor })
             px: 1.5,
           }}
         >
-          {Array.from({ length: 6 }).map((_, i) => (
-            <Box key={i} component="span" sx={{ display: i >= 3 ? { xs: 'none', sm: 'inline' } : 'inline' }}>
+          {Array.from({ length: 5 }).map((_, i) => (
+            <Box key={i} component="span" sx={{ display: i >= 4 ? { xs: 'none', sm: 'inline' } : 'inline' }}>
               FD BOND
             </Box>
           ))}
@@ -936,7 +936,7 @@ const VendorBondCertificate: React.FC<VendorBondCertificateProps> = ({ vendor })
               zIndex: 2,
             }}
           >
-            {Array.from({ length: 8 }).map((_, i) => (
+            {Array.from({ length: 5 }).map((_, i) => (
               <span key={i}>FD BOND</span>
             ))}
           </Box>
@@ -967,7 +967,7 @@ const VendorBondCertificate: React.FC<VendorBondCertificateProps> = ({ vendor })
               pointerEvents: 'none',
               backgroundImage: ESHOPY_WATERMARK_SVG_URI,
               backgroundRepeat: 'repeat',
-              zIndex: 0,
+              zIndex: 4,
             }}
           />
 
@@ -1420,8 +1420,8 @@ const VendorBondCertificate: React.FC<VendorBondCertificateProps> = ({ vendor })
             px: 1.5,
           }}
         >
-          {Array.from({ length: 6 }).map((_, i) => (
-            <Box key={i} component="span" sx={{ display: i >= 3 ? { xs: 'none', sm: 'inline' } : 'inline' }}>
+          {Array.from({ length: 5 }).map((_, i) => (
+            <Box key={i} component="span" sx={{ display: i >= 4 ? { xs: 'none', sm: 'inline' } : 'inline' }}>
               FD BOND
             </Box>
           ))}
