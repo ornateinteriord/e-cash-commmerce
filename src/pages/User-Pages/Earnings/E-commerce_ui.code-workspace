@@ -5,6 +5,9 @@
 		},
 		{
 			"path": "../../../../../../E-commerce_server/bluskymicro_01_server"
+		},
+		{
+			"path": "../../../../../../BMS_Bizz/bms-foundation-web-ui"
 		}
 	],
 	"settings": {}

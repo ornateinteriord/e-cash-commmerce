@@ -126,6 +126,7 @@ const PayoutVouchers: React.FC = () => {
       if (!q) return true;
       const member = tx.memberDetails || {};
       const haystack = [
+        tx.receipt_no,
         tx.transaction_id,
         tx.reference_no,
         tx.member_id,
@@ -157,6 +158,25 @@ const PayoutVouchers: React.FC = () => {
           getFormattedDate(row.approved_at || row.transaction_date || row.updatedAt || row.createdAt) || '-',
         sortable: true,
         minWidth: '110px',
+      },
+      {
+        name: 'Receipt No.',
+        selector: (row: any) => row.receipt_no || '-',
+        sortable: true,
+        minWidth: '130px',
+        cell: (row: any) => (
+          <Typography
+            variant="caption"
+            sx={{
+              fontFamily: 'monospace',
+              fontWeight: 900,
+              color: row.receipt_no ? '#DC2626' : '#64748B',
+              fontSize: '0.84rem',
+            }}
+          >
+            {row.receipt_no || '-'}
+          </Typography>
+        ),
       },
       {
         name: 'Tx ID',
