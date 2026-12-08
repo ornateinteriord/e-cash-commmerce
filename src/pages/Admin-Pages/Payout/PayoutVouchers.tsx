@@ -15,6 +15,7 @@ import {
 import DataTable from 'react-data-table-component';
 import ReceiptLongIcon from '@mui/icons-material/ReceiptLong';
 import DownloadIcon from '@mui/icons-material/Download';
+import PrintIcon from '@mui/icons-material/Print';
 import AccountBalanceWalletIcon from '@mui/icons-material/AccountBalanceWallet';
 import StorefrontIcon from '@mui/icons-material/Storefront';
 import MonetizationOnIcon from '@mui/icons-material/MonetizationOn';
@@ -27,6 +28,7 @@ import PayoutVoucherDialog, {
   downloadVoucherAsPng,
   getPayoutAmounts,
   getWalletLabelForTx,
+  openPrintableVoucherSheet,
 } from '../../../components/Bond/PayoutVoucher';
 
 type WalletFilterType = 'ALL' | 'MAIN' | 'VENDOR' | 'EARNING' | 'PRODUCT_LEVEL';
@@ -64,6 +66,7 @@ const PayoutVouchers: React.FC = () => {
   const [search, setSearch] = useState('');
   const [walletFilter, setWalletFilter] = useState<WalletFilterType>('ALL');
   const [selectedVoucherTx, setSelectedVoucherTx] = useState<any>(null);
+  const [selectedRows, setSelectedRows] = useState<any[]>([]);
 
   // Keep only successfully completed withdrawal/payout records
   const successfulPayouts = useMemo(() => {
@@ -447,10 +450,41 @@ const PayoutVouchers: React.FC = () => {
             />
           </Stack>
 
-          <Box sx={{ display: 'flex', justifyContent: 'flex-end', mb: 1.75 }}>
+          <Box
+            sx={{
+              display: 'flex',
+              flexDirection: { xs: 'column', sm: 'row' },
+              justifyContent: 'space-between',
+              alignItems: { xs: 'stretch', sm: 'center' },
+              gap: 1.25,
+              mb: 1.75,
+            }}
+          >
+            <Button
+              variant="contained"
+              size="small"
+              startIcon={<PrintIcon />}
+              disabled={filteredData.length === 0}
+              onClick={() => openPrintableVoucherSheet(selectedRows.length > 0 ? selectedRows : filteredData)}
+              sx={{
+                bgcolor: '#0A2558',
+                color: '#FFFFFF',
+                fontWeight: 800,
+                textTransform: 'none',
+                borderRadius: '10px',
+                px: 2,
+                py: 0.9,
+                '&:hover': { bgcolor: '#FE8001' },
+              }}
+            >
+              {selectedRows.length > 0
+                ? `Print Selected Sheet (${selectedRows.length} • 3/Page)`
+                : `Print Sheet (3/Page • ${filteredData.length})`}
+            </Button>
+
             <TextField
               size="small"
-              placeholder="Search by vendor, code, Tx ID, mobile, remarks..."
+              placeholder="Search by receipt no, vendor, code, Tx ID..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               sx={{ width: { xs: '100%', sm: 320 }, bgcolor: '#FFFFFF' }}
@@ -470,6 +504,8 @@ const PayoutVouchers: React.FC = () => {
             <DataTable
               columns={columns}
               data={filteredData}
+              selectableRows
+              onSelectedRowsChange={(state) => setSelectedRows(state.selectedRows || [])}
               pagination
               customStyles={DASHBOARD_CUTSOM_STYLE}
               paginationPerPage={25}

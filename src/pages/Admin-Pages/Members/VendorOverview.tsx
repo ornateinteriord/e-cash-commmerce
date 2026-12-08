@@ -17,6 +17,7 @@ import {
   Avatar,
   Paper,
   Button,
+  LinearProgress,
   useMediaQuery,
   useTheme,
 } from '@mui/material';
@@ -35,6 +36,7 @@ import { openVendorBondPrintWindow } from '../../../components/Bond/VendorBondCe
 import {
   useGetAllMembersDetails,
   useGetAllTransactionDetails,
+  useGetLevelRoiSchedules,
   useGetVendorUplines,
 } from '../../../api/Admin';
 import {
@@ -159,10 +161,12 @@ const VendorOverview: React.FC = () => {
   const [fromDate, setFromDate] = useState<string | null>(null);
   const [toDate, setToDate] = useState<string | null>(null);
   const [mobilePage, setMobilePage] = useState(1);
+  const [levelRoiPage, setLevelRoiPage] = useState(1);
 
   const handleSelectVendor = (key: string) => {
     setSelectedVendorKey(key);
     setMobilePage(1);
+    setLevelRoiPage(1);
     if (isStackedLayout && detailSectionRef.current) {
       setTimeout(() => {
         detailSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -239,6 +243,11 @@ const VendorOverview: React.FC = () => {
   // Fetch upline hierarchy from backend
   const { data: uplinesData, isLoading: isUplinesLoading } = useGetVendorUplines(queryVendorId);
 
+  // Fetch Level ROI schedules received by this vendor
+  const { data: levelRoiSchedulesRaw = [], isLoading: isLevelRoiLoading } = useGetLevelRoiSchedules(
+    queryVendorId || undefined
+  );
+
   // Fallback local upline builder if API returns empty or while loading
   const resolvedUplines = useMemo(() => {
     if (Array.isArray(uplinesData?.uplines) && uplinesData.uplines.length > 0) {
@@ -284,6 +293,85 @@ const VendorOverview: React.FC = () => {
     if (selectedVendor.mobileno) ids.add(String(selectedVendor.mobileno).trim());
     return ids;
   }, [selectedVendor]);
+
+  // Summarize Level ROI schedules (received so far, pending amount & remaining days, source vendor breakdown)
+  const vendorLevelRoiData = useMemo(() => {
+    const rawList: any[] = Array.isArray(levelRoiSchedulesRaw) ? levelRoiSchedulesRaw : [];
+    const matched = rawList.filter((s: any) => {
+      if (!s || selectedVendorIds.size === 0) return false;
+      const sponsorId = String(s.sponsor_id || '').trim();
+      return sponsorId ? selectedVendorIds.has(sponsorId) : true;
+    });
+
+    let totalReceived = 0;
+    let totalScheduled = 0;
+    let totalPending = 0;
+    let activeDailyTotal = 0;
+    let activeCount = 0;
+    let completedCount = 0;
+    let maxRemainingDays = 0;
+
+    const schedules = matched
+      .map((s: any) => {
+        const targetDays = Number(s.target_days) || 100;
+        const paidDays = Number(s.payout_count) || 0;
+        const remainingDays = Math.max(0, targetDays - paidDays);
+        const dailyAmt = Number(s.daily_amount) || 0;
+        const totalAmt = Number(s.total_amount) || Math.round(dailyAmt * targetDays * 100) / 100;
+        const paidAmt = Number(s.total_paid) > 0 ? Number(s.total_paid) : Math.round(dailyAmt * paidDays * 100) / 100;
+        const pendingAmt = Math.max(0, Math.round((totalAmt - paidAmt) * 100) / 100);
+        const progressPct = targetDays > 0 ? Math.min(100, Math.round((paidDays / targetDays) * 100)) : 0;
+
+        const fromId = String(s.from_member_id || '').trim();
+        const fromMember = memberMap.get(fromId);
+        const fromName = String(
+          fromMember?.Name || fromMember?.name || s.from_member_name || 'Vendor'
+        ).trim();
+        const fromCode = String(fromMember?.member_code || fromId || '-').trim();
+
+        const isCompleted = String(s.status || '').toLowerCase() === 'completed' || remainingDays === 0;
+        if (isCompleted) {
+          completedCount++;
+        } else {
+          activeCount++;
+          activeDailyTotal += dailyAmt;
+          if (remainingDays > maxRemainingDays) maxRemainingDays = remainingDays;
+        }
+
+        totalReceived += paidAmt;
+        totalScheduled += totalAmt;
+        totalPending += pendingAmt;
+
+        return {
+          ...s,
+          _idKey: s.schedule_id || s._id || `${fromId}-${s.level}`,
+          fromName,
+          fromCode,
+          fromId,
+          targetDays,
+          paidDays,
+          remainingDays,
+          dailyAmt,
+          totalAmt,
+          paidAmt,
+          pendingAmt,
+          progressPct,
+          isCompleted,
+        };
+      })
+      .sort((a, b) => Number(a.level || 0) - Number(b.level || 0) || b.remainingDays - a.remainingDays);
+
+    return {
+      schedules,
+      totalReceived: Math.round(totalReceived * 100) / 100,
+      totalScheduled: Math.round(totalScheduled * 100) / 100,
+      totalPending: Math.round(totalPending * 100) / 100,
+      activeDailyTotal: Math.round(activeDailyTotal * 100) / 100,
+      activeCount,
+      completedCount,
+      maxRemainingDays,
+    };
+  }, [levelRoiSchedulesRaw, selectedVendorIds, memberMap]);
 
   // Extract and classify all income transactions for the selected vendor
   const vendorIncomeData = useMemo(() => {
@@ -944,6 +1032,319 @@ const VendorOverview: React.FC = () => {
                       </Box>
                     )}
                   </Box>
+                </CardContent>
+              </Card>
+
+              {/* 2b. Vendor Level ROI Received & Pending Days Container */}
+              <Card
+                sx={{
+                  borderRadius: '16px',
+                  border: '1px solid #e2e8f0',
+                  boxShadow: '0 4px 12px rgba(0,0,0,0.04)',
+                }}
+              >
+                <CardContent sx={{ p: { xs: 2, sm: 3 } }}>
+                  <Box
+                    sx={{
+                      display: 'flex',
+                      justifyContent: 'space-between',
+                      alignItems: 'center',
+                      flexWrap: 'wrap',
+                      gap: 1,
+                      mb: 2,
+                    }}
+                  >
+                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                      <TrendingUpIcon sx={{ color: '#0369a1', fontSize: 21 }} />
+                      <Typography variant="subtitle1" sx={{ fontWeight: 800, color: '#0f172a' }}>
+                        Level ROI Earnings &amp; Pending Schedule ({vendorLevelRoiData.schedules.length})
+                      </Typography>
+                      {isLevelRoiLoading && <CircularProgress size={15} sx={{ ml: 0.5 }} />}
+                    </Box>
+
+                    {vendorLevelRoiData.schedules.length > 0 && (
+                      <Box sx={{ display: 'flex', gap: 0.75, flexWrap: 'wrap' }}>
+                        <Chip
+                          size="small"
+                          label={`${vendorLevelRoiData.activeCount} Active`}
+                          sx={{ bgcolor: '#dbeafe', color: '#1d4ed8', fontWeight: 700, fontSize: '0.72rem' }}
+                        />
+                        <Chip
+                          size="small"
+                          label={`${vendorLevelRoiData.completedCount} Completed`}
+                          sx={{ bgcolor: '#dcfce7', color: '#15803d', fontWeight: 700, fontSize: '0.72rem' }}
+                        />
+                      </Box>
+                    )}
+                  </Box>
+
+                  {/* Summary Metrics */}
+                  <Grid container spacing={{ xs: 1.2, sm: 1.75 }} sx={{ mb: 2 }}>
+                    <Grid item xs={6} sm={3}>
+                      <Box sx={{ p: { xs: 1.2, sm: 1.5 }, borderRadius: '12px', bgcolor: '#f0fdf4', border: '1px solid #bbf7d0' }}>
+                        <Typography variant="caption" sx={{ fontWeight: 700, color: '#166534', display: 'block', fontSize: { xs: '0.68rem', sm: '0.72rem' } }}>
+                          LEVEL ROI RECEIVED
+                        </Typography>
+                        <Typography variant="h6" sx={{ fontWeight: 800, color: '#15803d', mt: 0.35, fontSize: { xs: '1rem', sm: '1.2rem' } }}>
+                          ₹{vendorLevelRoiData.totalReceived.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                        </Typography>
+                      </Box>
+                    </Grid>
+
+                    <Grid item xs={6} sm={3}>
+                      <Box sx={{ p: { xs: 1.2, sm: 1.5 }, borderRadius: '12px', bgcolor: '#fff7ed', border: '1px solid #fed7aa' }}>
+                        <Typography variant="caption" sx={{ fontWeight: 700, color: '#9a3412', display: 'block', fontSize: { xs: '0.68rem', sm: '0.72rem' } }}>
+                          PENDING LEVEL ROI
+                        </Typography>
+                        <Typography variant="h6" sx={{ fontWeight: 800, color: '#ea580c', mt: 0.35, fontSize: { xs: '1rem', sm: '1.2rem' } }}>
+                          ₹{vendorLevelRoiData.totalPending.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                        </Typography>
+                      </Box>
+                    </Grid>
+
+                    <Grid item xs={6} sm={3}>
+                      <Box sx={{ p: { xs: 1.2, sm: 1.5 }, borderRadius: '12px', bgcolor: '#eff6ff', border: '1px solid #bfdbfe' }}>
+                        <Typography variant="caption" sx={{ fontWeight: 700, color: '#1d4ed8', display: 'block', fontSize: { xs: '0.68rem', sm: '0.72rem' } }}>
+                          DAILY LEVEL ROI
+                        </Typography>
+                        <Typography variant="h6" sx={{ fontWeight: 800, color: '#1e40af', mt: 0.35, fontSize: { xs: '1rem', sm: '1.2rem' } }}>
+                          ₹{vendorLevelRoiData.activeDailyTotal.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}/day
+                        </Typography>
+                      </Box>
+                    </Grid>
+
+                    <Grid item xs={6} sm={3}>
+                      <Box sx={{ p: { xs: 1.2, sm: 1.5 }, borderRadius: '12px', bgcolor: '#faf5ff', border: '1px solid #e9d5ff' }}>
+                        <Typography variant="caption" sx={{ fontWeight: 700, color: '#6b21a8', display: 'block', fontSize: { xs: '0.68rem', sm: '0.72rem' } }}>
+                          MAX PENDING DAYS
+                        </Typography>
+                        <Typography variant="h6" sx={{ fontWeight: 800, color: '#7e22ce', mt: 0.35, fontSize: { xs: '1rem', sm: '1.2rem' } }}>
+                          {vendorLevelRoiData.schedules.length === 0
+                            ? '0 Days'
+                            : vendorLevelRoiData.maxRemainingDays > 0
+                            ? `${vendorLevelRoiData.maxRemainingDays} Days`
+                            : 'All Completed'}
+                        </Typography>
+                      </Box>
+                    </Grid>
+                  </Grid>
+
+                  {/* Source Vendor Breakdown (10 per page with Prev / Next) */}
+                  {vendorLevelRoiData.schedules.length === 0 ? (
+                    <Typography variant="body2" sx={{ color: '#94a3b8', fontStyle: 'italic' }}>
+                      No Level ROI schedules found for this vendor yet.
+                    </Typography>
+                  ) : (
+                    (() => {
+                      const pageSize = 10;
+                      const totalItems = vendorLevelRoiData.schedules.length;
+                      const totalPages = Math.max(1, Math.ceil(totalItems / pageSize));
+                      const safePage = Math.min(levelRoiPage, totalPages);
+                      const startIdx = (safePage - 1) * pageSize;
+                      const paginatedSchedules = vendorLevelRoiData.schedules.slice(startIdx, startIdx + pageSize);
+
+                      return (
+                        <>
+                          {isMobile ? (
+                            <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.25 }}>
+                              {paginatedSchedules.map((sch: any) => (
+                                <Paper
+                                  key={sch._idKey}
+                                  elevation={0}
+                                  sx={{
+                                    p: 1.4,
+                                    borderRadius: '12px',
+                                    border: '1px solid #e2e8f0',
+                                    bgcolor: '#f8fafc',
+                                  }}
+                                >
+                                  <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 1, mb: 0.75 }}>
+                                    <Box sx={{ minWidth: 0 }}>
+                                      <Typography variant="body2" sx={{ fontWeight: 800, color: '#0f172a' }}>
+                                        From: {sch.fromName} ({sch.fromCode})
+                                      </Typography>
+                                      <Typography variant="caption" sx={{ color: '#64748b', fontWeight: 600 }}>
+                                        L{sch.level} • {sch.total_percentage}% of ₹{Number(sch.package_amount || 0).toLocaleString('en-IN')} • ₹{sch.dailyAmt.toLocaleString('en-IN', { minimumFractionDigits: 2 })}/day
+                                      </Typography>
+                                    </Box>
+                                    <Chip
+                                      size="small"
+                                      label={sch.isCompleted ? 'Completed' : `${sch.remainingDays}d Left`}
+                                      sx={{
+                                        height: 22,
+                                        fontWeight: 800,
+                                        fontSize: '0.7rem',
+                                        bgcolor: sch.isCompleted ? '#dcfce7' : '#ffedd5',
+                                        color: sch.isCompleted ? '#15803d' : '#c2410c',
+                                        flexShrink: 0,
+                                      }}
+                                    />
+                                  </Box>
+
+                                  <LinearProgress
+                                    variant="determinate"
+                                    value={sch.progressPct}
+                                    sx={{
+                                      height: 6,
+                                      borderRadius: 999,
+                                      bgcolor: '#e2e8f0',
+                                      mb: 0.85,
+                                      '& .MuiLinearProgress-bar': {
+                                        bgcolor: sch.isCompleted ? '#16a34a' : '#0284c7',
+                                        borderRadius: 999,
+                                      },
+                                    }}
+                                  />
+
+                                  <Box sx={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: 0.75 }}>
+                                    <Typography variant="caption" sx={{ fontWeight: 700, color: '#15803d' }}>
+                                      Got: ₹{sch.paidAmt.toLocaleString('en-IN', { minimumFractionDigits: 2 })} ({sch.paidDays}/{sch.targetDays}d)
+                                    </Typography>
+                                    <Typography variant="caption" sx={{ fontWeight: 700, color: '#ea580c' }}>
+                                      Pending: ₹{sch.pendingAmt.toLocaleString('en-IN', { minimumFractionDigits: 2 })} ({sch.remainingDays}d)
+                                    </Typography>
+                                  </Box>
+                                </Paper>
+                              ))}
+                            </Box>
+                          ) : (
+                            <Box sx={{ width: '100%', overflowX: 'auto', borderRadius: '10px', border: '1px solid #e2e8f0' }}>
+                              <Box component="table" sx={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.82rem' }}>
+                                <Box component="thead" sx={{ bgcolor: '#0a2558', color: '#ffffff' }}>
+                                  <Box component="tr">
+                                    <Box component="th" sx={{ p: 1.25, textAlign: 'left', fontWeight: 700 }}>From Vendor</Box>
+                                    <Box component="th" sx={{ p: 1.25, textAlign: 'left', fontWeight: 700 }}>Level / Rate</Box>
+                                    <Box component="th" sx={{ p: 1.25, textAlign: 'right', fontWeight: 700 }}>Daily ROI</Box>
+                                    <Box component="th" sx={{ p: 1.25, textAlign: 'right', fontWeight: 700 }}>Received Until Now</Box>
+                                    <Box component="th" sx={{ p: 1.25, textAlign: 'right', fontWeight: 700 }}>Pending Amount</Box>
+                                    <Box component="th" sx={{ p: 1.25, textAlign: 'center', fontWeight: 700 }}>Days Progress</Box>
+                                    <Box component="th" sx={{ p: 1.25, textAlign: 'center', fontWeight: 700 }}>Pending Days</Box>
+                                    <Box component="th" sx={{ p: 1.25, textAlign: 'center', fontWeight: 700 }}>Status</Box>
+                                  </Box>
+                                </Box>
+                                <Box component="tbody">
+                                  {paginatedSchedules.map((sch: any) => (
+                                    <Box
+                                      component="tr"
+                                      key={sch._idKey}
+                                      sx={{
+                                        borderBottom: '1px solid #e2e8f0',
+                                        '&:hover': { bgcolor: '#f8fafc' },
+                                      }}
+                                    >
+                                      <Box component="td" sx={{ p: 1.25 }}>
+                                        <Typography variant="body2" sx={{ fontWeight: 800, color: '#0284c7', fontSize: '0.82rem' }}>
+                                          {sch.fromName}
+                                        </Typography>
+                                        <Typography variant="caption" sx={{ color: '#64748b', fontFamily: 'monospace' }}>
+                                          Code: {sch.fromCode}
+                                        </Typography>
+                                      </Box>
+                                      <Box component="td" sx={{ p: 1.25 }}>
+                                        <Chip
+                                          size="small"
+                                          label={`Level ${sch.level} (${sch.total_percentage}%)`}
+                                          sx={{ height: 22, fontSize: '0.72rem', fontWeight: 800, bgcolor: '#e0f2fe', color: '#0369a1' }}
+                                        />
+                                        <Typography variant="caption" sx={{ display: 'block', color: '#64748b', mt: 0.3 }}>
+                                          Pkg: ₹{Number(sch.package_amount || 0).toLocaleString('en-IN')}
+                                        </Typography>
+                                      </Box>
+                                      <Box component="td" sx={{ p: 1.25, textAlign: 'right', fontWeight: 700, color: '#0f172a', whiteSpace: 'nowrap' }}>
+                                        ₹{sch.dailyAmt.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                                      </Box>
+                                      <Box component="td" sx={{ p: 1.25, textAlign: 'right', fontWeight: 800, color: '#15803d', whiteSpace: 'nowrap' }}>
+                                        ₹{sch.paidAmt.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                                      </Box>
+                                      <Box component="td" sx={{ p: 1.25, textAlign: 'right', fontWeight: 800, color: '#ea580c', whiteSpace: 'nowrap' }}>
+                                        ₹{sch.pendingAmt.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                                      </Box>
+                                      <Box component="td" sx={{ p: 1.25, minWidth: 120 }}>
+                                        <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 0.4 }}>
+                                          <Typography variant="caption" sx={{ fontWeight: 700, color: '#334155' }}>
+                                            {sch.paidDays} / {sch.targetDays}d
+                                          </Typography>
+                                          <Typography variant="caption" sx={{ fontWeight: 700, color: '#64748b' }}>
+                                            {sch.progressPct}%
+                                          </Typography>
+                                        </Box>
+                                        <LinearProgress
+                                          variant="determinate"
+                                          value={sch.progressPct}
+                                          sx={{
+                                            height: 6,
+                                            borderRadius: 999,
+                                            bgcolor: '#e2e8f0',
+                                            '& .MuiLinearProgress-bar': {
+                                              bgcolor: sch.isCompleted ? '#16a34a' : '#0284c7',
+                                              borderRadius: 999,
+                                            },
+                                          }}
+                                        />
+                                      </Box>
+                                      <Box component="td" sx={{ p: 1.25, textAlign: 'center', fontWeight: 800, color: sch.remainingDays > 0 ? '#c2410c' : '#15803d', whiteSpace: 'nowrap' }}>
+                                        {sch.remainingDays} Days
+                                      </Box>
+                                      <Box component="td" sx={{ p: 1.25, textAlign: 'center' }}>
+                                        <Chip
+                                          size="small"
+                                          label={sch.status || (sch.isCompleted ? 'Completed' : 'Active')}
+                                          sx={{
+                                            height: 22,
+                                            fontWeight: 700,
+                                            fontSize: '0.72rem',
+                                            bgcolor: sch.isCompleted ? '#dcfce7' : '#dbeafe',
+                                            color: sch.isCompleted ? '#15803d' : '#1d4ed8',
+                                          }}
+                                        />
+                                      </Box>
+                                    </Box>
+                                  ))}
+                                </Box>
+                              </Box>
+                            </Box>
+                          )}
+
+                          {totalPages > 1 && (
+                            <Box
+                              sx={{
+                                display: 'flex',
+                                justifyContent: 'space-between',
+                                alignItems: 'center',
+                                flexWrap: 'wrap',
+                                gap: 1,
+                                mt: 1.5,
+                                pt: 1.25,
+                                borderTop: '1px solid #f1f5f9',
+                              }}
+                            >
+                              <Button
+                                size="small"
+                                variant="outlined"
+                                disabled={safePage <= 1}
+                                onClick={() => setLevelRoiPage((p) => Math.max(1, p - 1))}
+                                sx={{ textTransform: 'none', fontWeight: 700, borderRadius: '8px' }}
+                              >
+                                Prev
+                              </Button>
+                              <Typography variant="caption" sx={{ color: '#475569', fontWeight: 700 }}>
+                                Page {safePage} of {totalPages} ({startIdx + 1}–{Math.min(startIdx + pageSize, totalItems)} of {totalItems})
+                              </Typography>
+                              <Button
+                                size="small"
+                                variant="outlined"
+                                disabled={safePage >= totalPages}
+                                onClick={() => setLevelRoiPage((p) => Math.min(totalPages, p + 1))}
+                                sx={{ textTransform: 'none', fontWeight: 700, borderRadius: '8px' }}
+                              >
+                                Next
+                              </Button>
+                            </Box>
+                          )}
+                        </>
+                      );
+                    })()
+                  )}
                 </CardContent>
               </Card>
 

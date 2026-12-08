@@ -319,22 +319,111 @@ const escapeHtml = (val: unknown): string => {
     .replace(/'/g, '&#39;');
 };
 
-export const openPrintableVoucherTab = (tx: any) => {
-  if (!tx) return;
+const renderSlipHtml = (tx: any): string => {
   const d = extractVoucherDetails(tx);
+  return `
+  <div class="slip-row">
+    <div class="slip-stub"></div>
+    <div class="slip">
+      <div class="header">
+        <div class="title-block">
+          <h1>BLUSKY MICRO SERVICE</h1>
+          <p><strong>Head Office:</strong> D-10, THIRD FLOOR, GANESH NAGAR, PANDAV NAGAR COMPLEX, East Delhi, New Delhi, Delhi, India - 110092</p>
+        </div>
+      </div>
+
+      <div class="pill-wrap">
+        <div class="pill">DEPOSIT WITHDRAWAL FORM</div>
+        <div class="pay-self">PAY SELF</div>
+      </div>
+
+      <div class="top-meta">
+        <div class="meta-item">
+          <span>Receipt No.</span>
+          <span class="dots receipt-red">${escapeHtml(d.voucherNo)}</span>
+        </div>
+        <div class="meta-item">
+          <span>Date</span>
+          <span class="dots">${escapeHtml(d.payoutDate)}</span>
+        </div>
+      </div>
+
+      <div class="field-row">
+        <span class="field-label">Account No.</span>
+        <span class="field-line">${escapeHtml(d.accountNumber)}${d.memberCode && d.memberCode !== '-' ? ` (${escapeHtml(d.memberCode)})` : ''}</span>
+      </div>
+
+      <div class="field-row">
+        <span class="field-label">A/c Holder Name</span>
+        <span class="field-line">${escapeHtml(d.accountHolder || d.vendorName)}</span>
+      </div>
+
+      <div class="field-row" style="margin-bottom: 4px;">
+        <span class="field-label">Rupees</span>
+        <span class="field-line">${escapeHtml(d.amountWords)}</span>
+      </div>
+      <div class="extra-line"></div>
+
+      ${d.remarks ? `<div class="field-row" style="margin-bottom: 4px;"><span class="field-label">Remarks</span><span class="field-line">${escapeHtml(d.remarks)}</span></div>` : ''}
+
+      <div class="bottom-row">
+        <div class="amount-wrap">
+          <span class="rupee-sym">₹</span>
+          <div class="amount-box">${d.net.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div>
+        </div>
+        <div class="sig-group">
+          <div class="sig">
+            <div class="sig-line"></div>
+            <div class="sig-label">Clerk</div>
+          </div>
+          <div class="sig">
+            <div class="sig-line"></div>
+            <div class="sig-label">Depositor</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>`;
+};
+
+/**
+ * Opens an A4 Portrait sheet with up to 3 compact withdrawal slips per page (paper-saving layout).
+ */
+export const openPrintableVoucherSheet = (transactions: any[]) => {
+  const list = (transactions || []).filter(Boolean);
+  if (list.length === 0) return;
+
+  // Group into pages of 3 slips each
+  const pages: any[][] = [];
+  for (let i = 0; i < list.length; i += 3) {
+    pages.push(list.slice(i, i + 3));
+  }
+
+  const pagesHtml = pages
+    .map(
+      (chunk, pageIdx) => `
+    <div class="a4-page${pageIdx < pages.length - 1 ? ' page-break' : ''}">
+      ${chunk.map((tx) => renderSlipHtml(tx)).join('\n      <div class="cut-guide"></div>\n')}
+    </div>`
+    )
+    .join('\n');
+
+  const firstNo = extractVoucherDetails(list[0]).voucherNo;
+  const titleText =
+    list.length === 1 ? `Withdrawal Voucher — ${firstNo}` : `Withdrawal Vouchers (${list.length} Slips)`;
 
   const html = `<!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Withdrawal Voucher — ${escapeHtml(d.voucherNo)}</title>
+  <title>${escapeHtml(titleText)}</title>
   <style>
-    @page { size: A4 landscape; margin: 12mm; }
+    @page { size: A4 portrait; margin: 6mm; }
     * { box-sizing: border-box; }
     body {
       margin: 0;
-      padding: 20px 12px;
+      padding: 12px 8px;
       font-family: Arial, Helvetica, sans-serif;
       background: #e2e8f0;
       color: #0f172a;
@@ -342,10 +431,18 @@ export const openPrintableVoucherTab = (tx: any) => {
       print-color-adjust: exact;
     }
     .toolbar {
-      max-width: 900px;
-      margin: 0 auto 12px;
+      max-width: 198mm;
+      margin: 0 auto 10px;
       display: flex;
-      justify-content: flex-end;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .toolbar-info {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #0c2340;
     }
     .btn-print {
       border: none;
@@ -353,218 +450,177 @@ export const openPrintableVoucherTab = (tx: any) => {
       color: #ffffff;
       font-weight: 700;
       font-size: 13px;
-      padding: 9px 20px;
+      padding: 8px 18px;
       border-radius: 6px;
       cursor: pointer;
     }
-    .slip {
-      max-width: 900px;
-      margin: 0 auto;
+    .a4-page {
+      width: 198mm;
+      margin: 0 auto 14px;
+      background: #ffffff;
+      padding: 2mm;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.14);
+      display: flex;
+      flex-direction: column;
+      gap: 2.5mm;
+    }
+    .page-break {
+      page-break-after: always;
+      break-after: page;
+    }
+    .cut-guide {
+      border-top: 1px dashed #94a3b8;
+      width: 100%;
+    }
+    .slip-row {
+      display: flex;
+      align-items: stretch;
+      height: 89mm;
       background: #fcfbf7;
-      border: 2px solid #1e293b;
-      padding: 22px 28px 26px;
-      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.12);
+      border: 1.5px solid #1e293b;
+      overflow: hidden;
+    }
+    .slip-stub {
+      width: 11mm;
+      border-right: 1.5px dashed #64748b;
+      background: #f8fafc;
+      flex-shrink: 0;
+    }
+    .slip {
+      flex: 1;
+      padding: 6px 14px 8px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-width: 0;
     }
     .header {
-      display: flex;
-      align-items: center;
-      gap: 18px;
-      margin-bottom: 10px;
+      text-align: center;
+      margin-bottom: 2px;
     }
-    .logo-circle {
-      width: 68px;
-      height: 68px;
-      border-radius: 50%;
-      border: 2px solid #0f172a;
-      background: #ffffff;
-      overflow: hidden;
-      flex-shrink: 0;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 4px;
-    }
-    .logo-circle img { width: 100%; height: 100%; object-fit: contain; }
-    .title-block { flex: 1; text-align: center; }
     .title-block h1 {
       margin: 0;
-      font-size: 24px;
+      font-size: 15px;
       font-weight: 900;
-      letter-spacing: 0.6px;
+      letter-spacing: 0.4px;
       color: #0f172a;
     }
     .title-block p {
-      margin: 4px 0 0;
-      font-size: 12.5px;
+      margin: 2px 0 0;
+      font-size: 8.5px;
       font-weight: 600;
       color: #1e293b;
+      line-height: 1.25;
     }
-    .pill-wrap { text-align: center; margin: 10px 0 14px; }
+    .pill-wrap { text-align: center; margin: 2px 0 4px; }
     .pill {
       display: inline-block;
-      border: 1.8px solid #0f172a;
+      border: 1.4px solid #0f172a;
       border-radius: 999px;
-      padding: 4px 26px;
-      font-size: 14px;
-      font-weight: 800;
-      letter-spacing: 0.6px;
-    }
-    .pay-self {
-      margin-top: 6px;
-      font-size: 14px;
+      padding: 2px 18px;
+      font-size: 10.5px;
       font-weight: 800;
       letter-spacing: 0.5px;
+    }
+    .pay-self {
+      margin-top: 2px;
+      font-size: 10.5px;
+      font-weight: 800;
+      letter-spacing: 0.4px;
     }
     .top-meta {
       display: flex;
       justify-content: space-between;
       align-items: flex-end;
-      gap: 20px;
-      margin-bottom: 18px;
-      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 4px;
     }
-    .meta-item { display: flex; align-items: baseline; gap: 8px; font-size: 15px; font-weight: 700; }
+    .meta-item { display: flex; align-items: baseline; gap: 6px; font-size: 11px; font-weight: 700; }
     .dots {
       display: inline-block;
-      min-width: 150px;
-      border-bottom: 2px dotted #334155;
-      padding: 0 8px 2px;
+      min-width: 95px;
+      border-bottom: 1.5px dotted #334155;
+      padding: 0 6px 1px;
       font-family: "Courier New", monospace;
     }
     .receipt-red {
       color: #dc2626;
-      font-size: 20px;
+      font-size: 14px;
       font-weight: 900;
-      letter-spacing: 1px;
+      letter-spacing: 0.6px;
     }
     .field-row {
       display: flex;
       align-items: baseline;
-      gap: 10px;
-      margin-bottom: 15px;
-      font-size: 15px;
+      gap: 8px;
+      margin-bottom: 5px;
+      font-size: 11px;
       font-weight: 600;
     }
     .field-label { white-space: nowrap; }
     .field-line {
       flex: 1;
-      border-bottom: 2px dotted #334155;
-      padding: 0 8px 2px;
+      border-bottom: 1.5px dotted #334155;
+      padding: 0 6px 1px;
       font-family: "Courier New", monospace;
       font-weight: 700;
       color: #0a2558;
-      word-break: break-word;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
     .extra-line {
-      height: 22px;
-      border-bottom: 2px dotted #334155;
-      margin-bottom: 14px;
+      height: 11px;
+      border-bottom: 1.5px dotted #334155;
+      margin-bottom: 5px;
     }
     .bottom-row {
       display: flex;
       justify-content: space-between;
       align-items: flex-end;
-      gap: 24px;
-      margin-top: 26px;
-      flex-wrap: wrap;
+      gap: 14px;
+      margin-top: 4px;
     }
-    .amount-wrap { display: flex; align-items: center; gap: 10px; }
-    .rupee-sym { font-size: 32px; font-weight: 900; line-height: 1; }
+    .amount-wrap { display: flex; align-items: center; gap: 6px; }
+    .rupee-sym { font-size: 20px; font-weight: 900; line-height: 1; }
     .amount-box {
-      min-width: 190px;
-      height: 44px;
-      border: 2px solid #0f172a;
+      min-width: 125px;
+      height: 26px;
+      border: 1.6px solid #0f172a;
       display: flex;
       align-items: center;
       justify-content: center;
       font-family: "Courier New", monospace;
-      font-size: 20px;
+      font-size: 13.5px;
       font-weight: 900;
-      padding: 0 12px;
+      padding: 0 8px;
       background: #ffffff;
     }
-    .sig-group { display: flex; gap: 52px; flex-wrap: wrap; }
-    .sig { text-align: center; min-width: 150px; }
-    .sig-line { border-top: 1.8px solid #0f172a; margin-bottom: 6px; }
-    .sig-label { font-size: 14px; font-weight: 700; }
+    .sig-group { display: flex; gap: 28px; }
+    .sig { text-align: center; min-width: 105px; }
+    .sig-line { border-top: 1.4px solid #0f172a; margin-bottom: 3px; }
+    .sig-label { font-size: 10.5px; font-weight: 700; }
     @media print {
       body { background: #ffffff; padding: 0; }
       .toolbar { display: none; }
-      .slip { box-shadow: none; }
+      .a4-page { box-shadow: none; margin: 0; padding: 0; width: 100%; }
     }
     @media (max-width: 640px) {
-      .slip { padding: 14px; }
-      .title-block h1 { font-size: 18px; }
-      .sig-group { width: 100%; justify-content: space-between; gap: 20px; }
-      .sig { min-width: 120px; }
+      .a4-page { width: 100%; padding: 6px; }
+      .slip-row { height: auto; min-height: 240px; }
+      .slip-stub { width: 14px; }
+      .title-block h1 { font-size: 13px; }
+      .sig-group { gap: 14px; }
+      .sig { min-width: 78px; }
     }
   </style>
 </head>
 <body>
   <div class="toolbar">
+    <span class="toolbar-info">${list.length} Voucher${list.length > 1 ? 's' : ''} • ${pages.length} A4 Page${pages.length > 1 ? 's' : ''} (3 Slips per Page)</span>
     <button class="btn-print" onclick="window.print()">Print / Save PDF</button>
   </div>
-  <div class="slip">
-    <div class="header">
-      <div class="title-block">
-        <h1>BLUSKY MICRO SERVICE</h1>
-        <p style="font-size:11px;line-height:1.4;">
-          <strong>Head Office:</strong> D-10, THIRD FLOOR, GANESH NAGAR, PANDAV NAGAR COMPLEX, East Delhi, New Delhi, Delhi, India - 110092
-        </p>
-      </div>
-    </div>
-
-    <div class="pill-wrap">
-      <div class="pill">DEPOSIT WITHDRAWAL FORM</div>
-      <div class="pay-self">PAY SELF</div>
-    </div>
-
-    <div class="top-meta">
-      <div class="meta-item">
-        <span>Receipt No.</span>
-        <span class="dots receipt-red">${escapeHtml(d.voucherNo)}</span>
-      </div>
-      <div class="meta-item">
-        <span>Date</span>
-        <span class="dots">${escapeHtml(d.payoutDate)}</span>
-      </div>
-    </div>
-
-    <div class="field-row">
-      <span class="field-label">Account No.</span>
-      <span class="field-line">${escapeHtml(d.accountNumber)}${d.memberCode && d.memberCode !== '-' ? ` (${escapeHtml(d.memberCode)})` : ''}</span>
-    </div>
-
-    <div class="field-row">
-      <span class="field-label">A/c Holder Name</span>
-      <span class="field-line">${escapeHtml(d.accountHolder || d.vendorName)}</span>
-    </div>
-
-    <div class="field-row" style="margin-bottom: 8px;">
-      <span class="field-label">Rupees</span>
-      <span class="field-line">${escapeHtml(d.amountWords)}</span>
-    </div>
-    <div class="extra-line"></div>
-
-    ${d.remarks ? `<div class="field-row"><span class="field-label">Remarks</span><span class="field-line">${escapeHtml(d.remarks)}</span></div>` : ''}
-
-    <div class="bottom-row">
-      <div class="amount-wrap">
-        <span class="rupee-sym">₹</span>
-        <div class="amount-box">${d.net.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div>
-      </div>
-      <div class="sig-group">
-        <div class="sig">
-          <div class="sig-line"></div>
-          <div class="sig-label">Clerk</div>
-        </div>
-        <div class="sig">
-          <div class="sig-line"></div>
-          <div class="sig-label">Depositor</div>
-        </div>
-      </div>
-    </div>
-  </div>
+  ${pagesHtml}
 </body>
 </html>`;
 
@@ -572,6 +628,11 @@ export const openPrintableVoucherTab = (tx: any) => {
   const blobUrl = URL.createObjectURL(blob);
   window.open(blobUrl, '_blank', 'noopener,noreferrer');
   setTimeout(() => URL.revokeObjectURL(blobUrl), 60000);
+};
+
+export const openPrintableVoucherTab = (tx: any) => {
+  if (!tx) return;
+  openPrintableVoucherSheet([tx]);
 };
 
 interface PayoutVoucherDialogProps {
