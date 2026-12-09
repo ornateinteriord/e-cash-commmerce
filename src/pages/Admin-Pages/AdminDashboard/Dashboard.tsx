@@ -214,8 +214,8 @@ const AdminDashboard = () => {
       elevation={0}
       onClick={onClick}
       sx={{
-        p: { xs: 1.5, sm: 2, md: 2.8 },
-        borderRadius: { xs: '14px', sm: '18px', md: '22px' },
+        p: { xs: 1.6, sm: 2.2, md: 2.5 },
+        borderRadius: { xs: '14px', sm: '18px', md: '20px' },
         bgcolor: '#FFFFFF',
         border: '1.5px solid #E2E8F0',
         boxShadow: '0 4px 18px rgba(0, 0, 0, 0.04)',
@@ -228,13 +228,14 @@ const AdminDashboard = () => {
         },
         display: 'flex',
         flexDirection: 'column',
-        height: '100%'
+        width: '100%',
+        height: '100%',
       }}
     >
-      <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: { xs: 1, md: 1.5 } }}>
+      <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: { xs: 1.2, md: 1.5 } }}>
         <Box sx={{ 
-          width: { xs: 34, sm: 42, md: 48 }, 
-          height: { xs: 34, sm: 42, md: 48 }, 
+          width: { xs: 36, sm: 42, md: 46 }, 
+          height: { xs: 36, sm: 42, md: 46 }, 
           borderRadius: { xs: '10px', sm: '14px' }, 
           bgcolor: color ? `${color}15` : 'rgba(254, 128, 1, 0.12)',
           display: 'flex',
@@ -245,14 +246,14 @@ const AdminDashboard = () => {
           {icon}
         </Box>
       </Box>
-      <Typography variant="body2" sx={{ color: '#64748B', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.5px', mb: 0.5, fontSize: { xs: '0.65rem', sm: '0.72rem', md: '0.78rem' } }}>
+      <Typography variant="body2" sx={{ color: '#64748B', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.5px', mb: 0.6, fontSize: { xs: '0.68rem', sm: '0.74rem', md: '0.78rem' } }}>
         {title}
       </Typography>
-      <Typography variant="h4" sx={{ color: '#0F172A', fontWeight: 900, mb: 0.8, fontSize: { xs: '1.15rem', sm: '1.4rem', md: '1.85rem' } }}>
+      <Typography variant="h4" sx={{ color: '#0F172A', fontWeight: 900, mb: 1, fontSize: { xs: '1.15rem', sm: '1.35rem', md: '1.55rem' }, lineHeight: 1.2, wordBreak: 'break-word' }}>
         {amount}
       </Typography>
       {subTitle && (
-        <Typography variant="caption" sx={{ color: '#94A3B8', fontWeight: 600, fontSize: { xs: '0.62rem', sm: '0.7rem', md: '0.75rem' }, lineHeight: 1.2 }}>
+        <Typography variant="caption" sx={{ color: '#94A3B8', fontWeight: 600, fontSize: { xs: '0.66rem', sm: '0.72rem', md: '0.76rem' }, lineHeight: 1.35, mt: 'auto' }}>
           {subTitle}
         </Typography>
       )}
@@ -265,7 +266,7 @@ const AdminDashboard = () => {
       background: '#FFFFFF',
       minHeight: '100vh',
       px: { xs: 1.5, sm: 2.5, md: 4, lg: 6, xl: 8 },
-      pt: { xs: 4, sm: 10, md: 11 },
+      pt: { xs: 4, sm: 10, md: 5 },
       maxWidth: '1800px',
       margin: '0 auto'
     }}>
@@ -381,59 +382,63 @@ const AdminDashboard = () => {
           </Button>
         </Box>
 
-        <Grid container spacing={{ xs: 2, sm: 2.5 }}>
+        <Grid container spacing={{ xs: 2, sm: 2.5 }} alignItems="stretch">
           {/* Card 1: Deposit / First Wallet */}
-          <Grid item xs={12} sm={6} lg={3}>
+          <Grid item xs={12} sm={6} lg={3} sx={{ display: 'flex' }}>
             <Paper
               elevation={0}
               sx={{
-                p: { xs: 2, sm: 2.5, md: 3 },
+                p: { xs: 2, sm: 2.5 },
                 borderRadius: { xs: '18px', md: '24px' },
                 bgcolor: '#FFFFFF',
                 border: '1.5px solid #A7F3D0',
                 boxShadow: '0 4px 18px rgba(16, 185, 129, 0.08)',
                 position: 'relative',
-                overflow: 'hidden'
+                overflow: 'hidden',
+                width: '100%',
+                height: '100%',
+                display: 'flex',
+                flexDirection: 'column',
               }}
             >
-              <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', mb: 2 }}>
-                <Box sx={{ width: 44, height: 44, borderRadius: '14px', bgcolor: 'rgba(16, 185, 129, 0.12)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#10B981' }}>
-                  <AccountBalanceWalletIcon sx={{ fontSize: 24 }} />
+              <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 1, mb: 2 }}>
+                <Box sx={{ width: 42, height: 42, borderRadius: '14px', bgcolor: 'rgba(16, 185, 129, 0.12)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#10B981', flexShrink: 0 }}>
+                  <AccountBalanceWalletIcon sx={{ fontSize: 22 }} />
                 </Box>
                 <Chip
                   label="Wallet 1: Deposits"
                   size="small"
-                  sx={{ bgcolor: '#ECFDF5', color: '#065F46', fontWeight: 800, fontSize: '0.7rem', borderRadius: '8px' }}
+                  sx={{ bgcolor: '#ECFDF5', color: '#065F46', fontWeight: 800, fontSize: '0.68rem', borderRadius: '8px' }}
                 />
               </Box>
 
               <Typography variant="body2" sx={{ color: '#64748B', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.5px', mb: 0.5, fontSize: '0.74rem' }}>
                 First / Deposit Wallet
               </Typography>
-              <Typography variant="h4" sx={{ color: '#0F172A', fontWeight: 900, mb: 1, fontSize: { xs: '1.4rem', sm: '1.55rem', md: '1.75rem' } }}>
-                ₹{totalDepositWalletBalance.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+              <Typography variant="h4" sx={{ color: '#0F172A', fontWeight: 900, mb: 1, fontSize: { xs: '1.35rem', sm: '1.45rem', xl: '1.65rem' }, lineHeight: 1.2 }}>
+                ₹{totalDepositWalletBalance.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
               </Typography>
-              <Typography variant="caption" sx={{ color: '#64748B', fontWeight: 600, display: 'block', mb: 2, fontSize: '0.72rem' }}>
+              <Typography variant="caption" sx={{ color: '#64748B', fontWeight: 600, display: 'block', mb: 2, fontSize: '0.73rem', minHeight: { sm: '36px' }, lineHeight: 1.4 }}>
                 Live user funds for package activation & deposits
               </Typography>
 
-              <Box sx={{ p: 1.5, bgcolor: '#F8FAFC', borderRadius: '14px', border: '1px solid #E2E8F0', mb: 2.5 }}>
-                <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 0.5 }}>
-                  <Typography variant="caption" sx={{ color: '#64748B', fontWeight: 700 }}>Pending Requests:</Typography>
-                  <Typography variant="caption" sx={{ color: pendingMainWithdrawals.length > 0 ? '#DC2626' : '#10B981', fontWeight: 900 }}>
-                    {pendingMainWithdrawals.length} request(s)
+              <Box sx={{ p: 1.5, bgcolor: '#F8FAFC', borderRadius: '14px', border: '1px solid #E2E8F0', mb: 2, mt: 'auto', display: 'flex', flexDirection: 'column', gap: 0.75 }}>
+                <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 1 }}>
+                  <Typography variant="caption" sx={{ color: '#64748B', fontWeight: 700, whiteSpace: 'nowrap' }}>Pending Requests</Typography>
+                  <Typography variant="caption" sx={{ color: pendingMainWithdrawals.length > 0 ? '#DC2626' : '#10B981', fontWeight: 900, whiteSpace: 'nowrap' }}>
+                    {pendingMainWithdrawals.length} req
                   </Typography>
                 </Box>
-                <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 0.5 }}>
-                  <Typography variant="caption" sx={{ color: '#64748B', fontWeight: 700 }}>Pending Amount:</Typography>
-                  <Typography variant="caption" sx={{ color: '#0F172A', fontWeight: 900 }}>
-                    ₹{pendingMainAmount.toFixed(2)}
+                <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 1 }}>
+                  <Typography variant="caption" sx={{ color: '#64748B', fontWeight: 700, whiteSpace: 'nowrap' }}>Pending Amount</Typography>
+                  <Typography variant="caption" sx={{ color: '#0F172A', fontWeight: 900, whiteSpace: 'nowrap' }}>
+                    ₹{pendingMainAmount.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                   </Typography>
                 </Box>
-                <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
-                  <Typography variant="caption" sx={{ color: '#64748B', fontWeight: 700 }}>Total Paid Payouts:</Typography>
-                  <Typography variant="caption" sx={{ color: '#10B981', fontWeight: 900 }}>
-                    ₹{completedMainAmount.toFixed(2)}
+                <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 1 }}>
+                  <Typography variant="caption" sx={{ color: '#64748B', fontWeight: 700, whiteSpace: 'nowrap' }}>Total Paid</Typography>
+                  <Typography variant="caption" sx={{ color: '#10B981', fontWeight: 900, whiteSpace: 'nowrap' }}>
+                    ₹{completedMainAmount.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                   </Typography>
                 </Box>
               </Box>
@@ -448,68 +453,73 @@ const AdminDashboard = () => {
                   fontWeight: 800,
                   borderRadius: '12px',
                   textTransform: 'none',
-                  py: 1,
-                  fontSize: '0.85rem',
+                  minHeight: 42,
+                  whiteSpace: 'nowrap',
+                  fontSize: { xs: '0.82rem', lg: '0.78rem', xl: '0.84rem' },
                   '&:hover': { bgcolor: '#059669' }
                 }}
               >
-                Manage Deposit Withdrawals ({pendingMainWithdrawals.length})
+                Manage Deposits ({pendingMainWithdrawals.length})
               </Button>
             </Paper>
           </Grid>
 
           {/* Card 2: Sale Value Wallet */}
-          <Grid item xs={12} sm={6} lg={3}>
+          <Grid item xs={12} sm={6} lg={3} sx={{ display: 'flex' }}>
             <Paper
               elevation={0}
               sx={{
-                p: { xs: 2, sm: 2.5, md: 3 },
+                p: { xs: 2, sm: 2.5 },
                 borderRadius: { xs: '18px', md: '24px' },
                 bgcolor: '#FFFFFF',
                 border: '1.5px solid #FFEDD5',
                 boxShadow: '0 4px 18px rgba(254, 128, 1, 0.08)',
                 position: 'relative',
-                overflow: 'hidden'
+                overflow: 'hidden',
+                width: '100%',
+                height: '100%',
+                display: 'flex',
+                flexDirection: 'column',
               }}
             >
-              <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', mb: 2 }}>
-                <Box sx={{ width: 44, height: 44, borderRadius: '14px', bgcolor: 'rgba(254, 128, 1, 0.12)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#FE8001' }}>
-                  <StorefrontIcon sx={{ fontSize: 24 }} />
+              <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 1, mb: 2 }}>
+                <Box sx={{ width: 42, height: 42, borderRadius: '14px', bgcolor: 'rgba(254, 128, 1, 0.12)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#FE8001', flexShrink: 0 }}>
+                  <StorefrontIcon sx={{ fontSize: 22 }} />
                 </Box>
                 <Chip
                   label="Wallet 2: Vendor Earnings"
                   size="small"
-                  sx={{ bgcolor: '#FFF7ED', color: '#C2410C', fontWeight: 800, fontSize: '0.7rem', borderRadius: '8px' }}
+                  sx={{ bgcolor: '#FFF7ED', color: '#C2410C', fontWeight: 800, fontSize: '0.68rem', borderRadius: '8px' }}
                 />
               </Box>
 
               <Typography variant="body2" sx={{ color: '#64748B', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.5px', mb: 0.5, fontSize: '0.74rem' }}>
                 Sale Value Wallet
               </Typography>
-              <Typography variant="h4" sx={{ color: '#0F172A', fontWeight: 900, mb: 1, fontSize: { xs: '1.4rem', sm: '1.55rem', md: '1.75rem' } }}>
-                ₹{totalVendorWalletBalance.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+              <Typography variant="h4" sx={{ color: '#0F172A', fontWeight: 900, mb: 1, fontSize: { xs: '1.35rem', sm: '1.45rem', xl: '1.65rem' }, lineHeight: 1.2 }}>
+                ₹{totalVendorWalletBalance.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
               </Typography>
-              <Typography variant="caption" sx={{ color: '#64748B', fontWeight: 600, display: 'block', mb: 2, fontSize: '0.72rem' }}>
+              <Typography variant="caption" sx={{ color: '#64748B', fontWeight: 600, display: 'block', mb: 2, fontSize: '0.73rem', minHeight: { sm: '36px' }, lineHeight: 1.4 }}>
                 Vendor incentives, ROI, referral & daily income
               </Typography>
 
-              <Box sx={{ p: 1.5, bgcolor: '#F8FAFC', borderRadius: '14px', border: '1px solid #E2E8F0', mb: 2.5 }}>
-                <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 0.5 }}>
-                  <Typography variant="caption" sx={{ color: '#64748B', fontWeight: 700 }}>Pending Requests:</Typography>
-                  <Typography variant="caption" sx={{ color: pendingVendorWithdrawals.length > 0 ? '#DC2626' : '#10B981', fontWeight: 900 }}>
-                    {pendingVendorWithdrawals.length} request(s)
+              <Box sx={{ p: 1.5, bgcolor: '#F8FAFC', borderRadius: '14px', border: '1px solid #E2E8F0', mb: 2, mt: 'auto', display: 'flex', flexDirection: 'column', gap: 0.75 }}>
+                <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 1 }}>
+                  <Typography variant="caption" sx={{ color: '#64748B', fontWeight: 700, whiteSpace: 'nowrap' }}>Pending Requests</Typography>
+                  <Typography variant="caption" sx={{ color: pendingVendorWithdrawals.length > 0 ? '#DC2626' : '#10B981', fontWeight: 900, whiteSpace: 'nowrap' }}>
+                    {pendingVendorWithdrawals.length} req
                   </Typography>
                 </Box>
-                <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 0.5 }}>
-                  <Typography variant="caption" sx={{ color: '#64748B', fontWeight: 700 }}>Pending Amount:</Typography>
-                  <Typography variant="caption" sx={{ color: '#0F172A', fontWeight: 900 }}>
-                    ₹{pendingVendorAmount.toFixed(2)}
+                <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 1 }}>
+                  <Typography variant="caption" sx={{ color: '#64748B', fontWeight: 700, whiteSpace: 'nowrap' }}>Pending Amount</Typography>
+                  <Typography variant="caption" sx={{ color: '#0F172A', fontWeight: 900, whiteSpace: 'nowrap' }}>
+                    ₹{pendingVendorAmount.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                   </Typography>
                 </Box>
-                <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
-                  <Typography variant="caption" sx={{ color: '#64748B', fontWeight: 700 }}>Total Paid Payouts:</Typography>
-                  <Typography variant="caption" sx={{ color: '#10B981', fontWeight: 900 }}>
-                    ₹{completedVendorAmount.toFixed(2)}
+                <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 1 }}>
+                  <Typography variant="caption" sx={{ color: '#64748B', fontWeight: 700, whiteSpace: 'nowrap' }}>Total Paid</Typography>
+                  <Typography variant="caption" sx={{ color: '#10B981', fontWeight: 900, whiteSpace: 'nowrap' }}>
+                    ₹{completedVendorAmount.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                   </Typography>
                 </Box>
               </Box>
@@ -524,68 +534,73 @@ const AdminDashboard = () => {
                   fontWeight: 800,
                   borderRadius: '12px',
                   textTransform: 'none',
-                  py: 1,
-                  fontSize: '0.85rem',
+                  minHeight: 42,
+                  whiteSpace: 'nowrap',
+                  fontSize: { xs: '0.82rem', lg: '0.78rem', xl: '0.84rem' },
                   '&:hover': { bgcolor: '#EA580C' }
                 }}
               >
-                Manage Sale Value Payouts ({pendingVendorWithdrawals.length})
+                Manage Sale Value ({pendingVendorWithdrawals.length})
               </Button>
             </Paper>
           </Grid>
 
           {/* Card 3: Earning Wallet */}
-          <Grid item xs={12} sm={6} lg={3}>
+          <Grid item xs={12} sm={6} lg={3} sx={{ display: 'flex' }}>
             <Paper
               elevation={0}
               sx={{
-                p: { xs: 2, sm: 2.5, md: 3 },
+                p: { xs: 2, sm: 2.5 },
                 borderRadius: { xs: '18px', md: '24px' },
                 bgcolor: '#FFFFFF',
                 border: '1.5px solid #A7F3D0',
                 boxShadow: '0 4px 18px rgba(5, 150, 105, 0.08)',
                 position: 'relative',
-                overflow: 'hidden'
+                overflow: 'hidden',
+                width: '100%',
+                height: '100%',
+                display: 'flex',
+                flexDirection: 'column',
               }}
             >
-              <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', mb: 2 }}>
-                <Box sx={{ width: 44, height: 44, borderRadius: '14px', bgcolor: 'rgba(5, 150, 105, 0.12)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#059669' }}>
-                  <MonetizationOnIcon sx={{ fontSize: 24 }} />
+              <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 1, mb: 2 }}>
+                <Box sx={{ width: 42, height: 42, borderRadius: '14px', bgcolor: 'rgba(5, 150, 105, 0.12)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#059669', flexShrink: 0 }}>
+                  <MonetizationOnIcon sx={{ fontSize: 22 }} />
                 </Box>
                 <Chip
                   label="Wallet 3: 1X Referrals"
                   size="small"
-                  sx={{ bgcolor: '#ECFDF5', color: '#065F46', fontWeight: 800, fontSize: '0.7rem', borderRadius: '8px' }}
+                  sx={{ bgcolor: '#ECFDF5', color: '#065F46', fontWeight: 800, fontSize: '0.68rem', borderRadius: '8px' }}
                 />
               </Box>
 
               <Typography variant="body2" sx={{ color: '#64748B', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.5px', mb: 0.5, fontSize: '0.74rem' }}>
                 Earning Wallet
               </Typography>
-              <Typography variant="h4" sx={{ color: '#0F172A', fontWeight: 900, mb: 1, fontSize: { xs: '1.4rem', sm: '1.55rem', md: '1.75rem' } }}>
-                ₹{totalEarningWalletBalance.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+              <Typography variant="h4" sx={{ color: '#0F172A', fontWeight: 900, mb: 1, fontSize: { xs: '1.35rem', sm: '1.45rem', xl: '1.65rem' }, lineHeight: 1.2 }}>
+                ₹{totalEarningWalletBalance.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
               </Typography>
-              <Typography variant="caption" sx={{ color: '#64748B', fontWeight: 600, display: 'block', mb: 2, fontSize: '0.72rem' }}>
+              <Typography variant="caption" sx={{ color: '#64748B', fontWeight: 600, display: 'block', mb: 2, fontSize: '0.73rem', minHeight: { sm: '36px' }, lineHeight: 1.4 }}>
                 Direct referral & team commissions (1X Limit)
               </Typography>
 
-              <Box sx={{ p: 1.5, bgcolor: '#F8FAFC', borderRadius: '14px', border: '1px solid #E2E8F0', mb: 2.5 }}>
-                <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 0.5 }}>
-                  <Typography variant="caption" sx={{ color: '#64748B', fontWeight: 700 }}>Pending Requests:</Typography>
-                  <Typography variant="caption" sx={{ color: pendingEarningWithdrawals.length > 0 ? '#DC2626' : '#10B981', fontWeight: 900 }}>
-                    {pendingEarningWithdrawals.length} request(s)
+              <Box sx={{ p: 1.5, bgcolor: '#F8FAFC', borderRadius: '14px', border: '1px solid #E2E8F0', mb: 2, mt: 'auto', display: 'flex', flexDirection: 'column', gap: 0.75 }}>
+                <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 1 }}>
+                  <Typography variant="caption" sx={{ color: '#64748B', fontWeight: 700, whiteSpace: 'nowrap' }}>Pending Requests</Typography>
+                  <Typography variant="caption" sx={{ color: pendingEarningWithdrawals.length > 0 ? '#DC2626' : '#10B981', fontWeight: 900, whiteSpace: 'nowrap' }}>
+                    {pendingEarningWithdrawals.length} req
                   </Typography>
                 </Box>
-                <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 0.5 }}>
-                  <Typography variant="caption" sx={{ color: '#64748B', fontWeight: 700 }}>Pending Amount:</Typography>
-                  <Typography variant="caption" sx={{ color: '#0F172A', fontWeight: 900 }}>
-                    ₹{pendingEarningAmount.toFixed(2)}
+                <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 1 }}>
+                  <Typography variant="caption" sx={{ color: '#64748B', fontWeight: 700, whiteSpace: 'nowrap' }}>Pending Amount</Typography>
+                  <Typography variant="caption" sx={{ color: '#0F172A', fontWeight: 900, whiteSpace: 'nowrap' }}>
+                    ₹{pendingEarningAmount.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                   </Typography>
                 </Box>
-                <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
-                  <Typography variant="caption" sx={{ color: '#64748B', fontWeight: 700 }}>Total Paid Payouts:</Typography>
-                  <Typography variant="caption" sx={{ color: '#059669', fontWeight: 900 }}>
-                    ₹{completedEarningAmount.toFixed(2)}
+                <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 1 }}>
+                  <Typography variant="caption" sx={{ color: '#64748B', fontWeight: 700, whiteSpace: 'nowrap' }}>Total Paid</Typography>
+                  <Typography variant="caption" sx={{ color: '#059669', fontWeight: 900, whiteSpace: 'nowrap' }}>
+                    ₹{completedEarningAmount.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                   </Typography>
                 </Box>
               </Box>
@@ -600,68 +615,73 @@ const AdminDashboard = () => {
                   fontWeight: 800,
                   borderRadius: '12px',
                   textTransform: 'none',
-                  py: 1,
-                  fontSize: '0.85rem',
+                  minHeight: 42,
+                  whiteSpace: 'nowrap',
+                  fontSize: { xs: '0.82rem', lg: '0.78rem', xl: '0.84rem' },
                   '&:hover': { bgcolor: '#047857' }
                 }}
               >
-                Manage Earning Payouts ({pendingEarningWithdrawals.length})
+                Manage Earnings ({pendingEarningWithdrawals.length})
               </Button>
             </Paper>
           </Grid>
 
           {/* Card 4: Product Level Wallet */}
-          <Grid item xs={12} sm={6} lg={3}>
+          <Grid item xs={12} sm={6} lg={3} sx={{ display: 'flex' }}>
             <Paper
               elevation={0}
               sx={{
-                p: { xs: 2, sm: 2.5, md: 3 },
+                p: { xs: 2, sm: 2.5 },
                 borderRadius: { xs: '18px', md: '24px' },
                 bgcolor: '#FFFFFF',
                 border: '1.5px solid #BAE6FD',
                 boxShadow: '0 4px 18px rgba(2, 132, 199, 0.08)',
                 position: 'relative',
-                overflow: 'hidden'
+                overflow: 'hidden',
+                width: '100%',
+                height: '100%',
+                display: 'flex',
+                flexDirection: 'column',
               }}
             >
-              <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', mb: 2 }}>
-                <Box sx={{ width: 44, height: 44, borderRadius: '14px', bgcolor: 'rgba(2, 132, 199, 0.12)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#0284C7' }}>
-                  <Inventory2Icon sx={{ fontSize: 24 }} />
+              <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 1, mb: 2 }}>
+                <Box sx={{ width: 42, height: 42, borderRadius: '14px', bgcolor: 'rgba(2, 132, 199, 0.12)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#0284C7', flexShrink: 0 }}>
+                  <Inventory2Icon sx={{ fontSize: 22 }} />
                 </Box>
                 <Chip
-                  label="Wallet 3: Vendor Benefits"
+                  label="Wallet 4: Vendor Benefits"
                   size="small"
-                  sx={{ bgcolor: '#F0F9FF', color: '#0369A1', fontWeight: 800, fontSize: '0.7rem', borderRadius: '8px' }}
+                  sx={{ bgcolor: '#F0F9FF', color: '#0369A1', fontWeight: 800, fontSize: '0.68rem', borderRadius: '8px' }}
                 />
               </Box>
 
               <Typography variant="body2" sx={{ color: '#64748B', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.5px', mb: 0.5, fontSize: '0.74rem' }}>
                 Product Level Wallet
               </Typography>
-              <Typography variant="h4" sx={{ color: '#0F172A', fontWeight: 900, mb: 1, fontSize: { xs: '1.4rem', sm: '1.55rem', md: '1.75rem' } }}>
-                ₹{((roiSummary?.totalROIDistributed || 0) * 0.45).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+              <Typography variant="h4" sx={{ color: '#0F172A', fontWeight: 900, mb: 1, fontSize: { xs: '1.35rem', sm: '1.45rem', xl: '1.65rem' }, lineHeight: 1.2 }}>
+                ₹{((roiSummary?.totalROIDistributed || 0) * 0.45).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
               </Typography>
-              <Typography variant="caption" sx={{ color: '#64748B', fontWeight: 600, display: 'block', mb: 2, fontSize: '0.72rem' }}>
+              <Typography variant="caption" sx={{ color: '#64748B', fontWeight: 600, display: 'block', mb: 2, fontSize: '0.73rem', minHeight: { sm: '36px' }, lineHeight: 1.4 }}>
                 Dedicated multi-tier product level MLM bonus pool
               </Typography>
 
-              <Box sx={{ p: 1.5, bgcolor: '#F8FAFC', borderRadius: '14px', border: '1px solid #E2E8F0', mb: 2.5 }}>
-                <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 0.5 }}>
-                  <Typography variant="caption" sx={{ color: '#64748B', fontWeight: 700 }}>Pending Requests:</Typography>
-                  <Typography variant="caption" sx={{ color: pendingProductLevelWithdrawals.length > 0 ? '#DC2626' : '#10B981', fontWeight: 900 }}>
-                    {pendingProductLevelWithdrawals.length} request(s)
+              <Box sx={{ p: 1.5, bgcolor: '#F8FAFC', borderRadius: '14px', border: '1px solid #E2E8F0', mb: 2, mt: 'auto', display: 'flex', flexDirection: 'column', gap: 0.75 }}>
+                <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 1 }}>
+                  <Typography variant="caption" sx={{ color: '#64748B', fontWeight: 700, whiteSpace: 'nowrap' }}>Pending Requests</Typography>
+                  <Typography variant="caption" sx={{ color: pendingProductLevelWithdrawals.length > 0 ? '#DC2626' : '#10B981', fontWeight: 900, whiteSpace: 'nowrap' }}>
+                    {pendingProductLevelWithdrawals.length} req
                   </Typography>
                 </Box>
-                <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 0.5 }}>
-                  <Typography variant="caption" sx={{ color: '#64748B', fontWeight: 700 }}>Pending Amount:</Typography>
-                  <Typography variant="caption" sx={{ color: '#0F172A', fontWeight: 900 }}>
-                    ₹{pendingProductLevelAmount.toFixed(2)}
+                <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 1 }}>
+                  <Typography variant="caption" sx={{ color: '#64748B', fontWeight: 700, whiteSpace: 'nowrap' }}>Pending Amount</Typography>
+                  <Typography variant="caption" sx={{ color: '#0F172A', fontWeight: 900, whiteSpace: 'nowrap' }}>
+                    ₹{pendingProductLevelAmount.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                   </Typography>
                 </Box>
-                <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
-                  <Typography variant="caption" sx={{ color: '#64748B', fontWeight: 700 }}>Total Paid Payouts:</Typography>
-                  <Typography variant="caption" sx={{ color: '#0284C7', fontWeight: 900 }}>
-                    ₹{completedProductLevelAmount.toFixed(2)}
+                <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 1 }}>
+                  <Typography variant="caption" sx={{ color: '#64748B', fontWeight: 700, whiteSpace: 'nowrap' }}>Total Paid</Typography>
+                  <Typography variant="caption" sx={{ color: '#0284C7', fontWeight: 900, whiteSpace: 'nowrap' }}>
+                    ₹{completedProductLevelAmount.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                   </Typography>
                 </Box>
               </Box>
@@ -676,12 +696,13 @@ const AdminDashboard = () => {
                   fontWeight: 800,
                   borderRadius: '12px',
                   textTransform: 'none',
-                  py: 1,
-                  fontSize: '0.85rem',
+                  minHeight: 42,
+                  whiteSpace: 'nowrap',
+                  fontSize: { xs: '0.82rem', lg: '0.78rem', xl: '0.84rem' },
                   '&:hover': { bgcolor: '#0369A1' }
                 }}
               >
-                Manage Product Level Payouts ({pendingProductLevelWithdrawals.length})
+                Manage Product Level ({pendingProductLevelWithdrawals.length})
               </Button>
             </Paper>
           </Grid>
@@ -693,8 +714,8 @@ const AdminDashboard = () => {
         <Typography variant="subtitle2" sx={{ fontWeight: 900, color: '#0F172A', mb: 2, letterSpacing: '0.8px', fontSize: { xs: '0.85rem', sm: '0.92rem' } }}>
           PLATFORM OVERVIEW
         </Typography>
-        <Grid container spacing={{ xs: 1.5, sm: 2, md: 2.5 }}>
-          <Grid item xs={6} sm={6} md={4} lg={2}>
+        <Grid container spacing={{ xs: 1.5, sm: 2, md: 2.5 }} alignItems="stretch">
+          <Grid item xs={6} sm={4} md={4} lg={4} xl={2} sx={{ display: 'flex' }}>
             <StatCard
               amount={totalMembers}
               title="Total Vendors"
@@ -704,7 +725,7 @@ const AdminDashboard = () => {
               onClick={() => navigate('/admin/members')}
             />
           </Grid>
-          <Grid item xs={6} sm={6} md={4} lg={2}>
+          <Grid item xs={6} sm={4} md={4} lg={4} xl={2} sx={{ display: 'flex' }}>
             <StatCard
               amount={activeMembers}
               title="Active Vendors"
@@ -714,7 +735,7 @@ const AdminDashboard = () => {
               onClick={() => navigate('/admin/members/active')}
             />
           </Grid>
-          <Grid item xs={6} sm={6} md={4} lg={2}>
+          <Grid item xs={6} sm={4} md={4} lg={4} xl={2} sx={{ display: 'flex' }}>
             <StatCard
               amount={pendingMembers}
               title="Pending Vendors"
@@ -724,7 +745,7 @@ const AdminDashboard = () => {
               onClick={() => navigate('/admin/members/pending')}
             />
           </Grid>
-          <Grid item xs={6} sm={6} md={4} lg={2}>
+          <Grid item xs={6} sm={4} md={4} lg={4} xl={2} sx={{ display: 'flex' }}>
             <StatCard
               amount={`₹${(roiSummary?.totalROIDistributed || 0).toLocaleString()}`}
               title="Daily Incentive"
@@ -734,7 +755,7 @@ const AdminDashboard = () => {
               onClick={() => navigate('/admin/income/daily-payouts')}
             />
           </Grid>
-          <Grid item xs={6} sm={6} md={4} lg={2}>
+          <Grid item xs={6} sm={4} md={4} lg={4} xl={2} sx={{ display: 'flex' }}>
             <StatCard
               amount={`₹${totalLevelBenefits.toLocaleString()}`}
               title="Vendor Benefits"
@@ -744,7 +765,7 @@ const AdminDashboard = () => {
               onClick={() => navigate('/admin/income/level-benefits')}
             />
           </Grid>
-          <Grid item xs={6} sm={6} md={4} lg={2}>
+          <Grid item xs={6} sm={4} md={4} lg={4} xl={2} sx={{ display: 'flex' }}>
             <StatCard
               amount={activeSchedulesCount}
               title="Vendor Level Benefits"

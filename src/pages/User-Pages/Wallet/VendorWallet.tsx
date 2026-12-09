@@ -516,8 +516,8 @@ const VendorWallet: React.FC = () => {
                 boxShadow: '0 8px 24px rgba(254, 128, 1, 0.45)'
               },
               '&:disabled': {
-                bgcolor: '#CBD5E1',
-                color: '#94A3B8'
+                bgcolor: '#ffff',
+                color: '#ffffnbw '
               }
             }}
           >
