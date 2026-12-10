@@ -48,11 +48,11 @@ export const useRequestAddOnMutation = () => {
   });
 };
 
-// Directly Buy an Add On Package using Top Up Balance (User)
+// Directly Buy an Add On Package using Top Up Balance (User or Admin Override)
 export const useBuyPackageDirectlyMutation = () => {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: async (data: { member_id: string; requested_amount: number; target_member_id?: string }) => {
+    mutationFn: async (data: { member_id: string; requested_amount: number; target_member_id?: string; admin_override?: boolean }) => {
       return await post("/api/packages/addon/buy-direct", data);
     },
     onSuccess: (data) => {

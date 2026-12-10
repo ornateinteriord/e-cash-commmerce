@@ -31,8 +31,10 @@ import StorefrontIcon from '@mui/icons-material/Storefront';
 import ReceiptLongIcon from '@mui/icons-material/ReceiptLong';
 import ArrowForwardIcon from '@mui/icons-material/ArrowForward';
 import WorkspacePremiumIcon from '@mui/icons-material/WorkspacePremium';
+import AddShoppingCartIcon from '@mui/icons-material/AddShoppingCart';
 import DataTable, { TableColumn } from 'react-data-table-component';
 import { openVendorBondPrintWindow } from '../../../components/Bond/VendorBondCertificate';
+import AdminDirectAddOnDialog from '../Packages/AdminDirectAddOnDialog';
 import {
   useGetAllMembersDetails,
   useGetAllTransactionDetails,
@@ -162,6 +164,7 @@ const VendorOverview: React.FC = () => {
   const [toDate, setToDate] = useState<string | null>(null);
   const [mobilePage, setMobilePage] = useState(1);
   const [levelRoiPage, setLevelRoiPage] = useState(1);
+  const [addOnDialogOpen, setAddOnDialogOpen] = useState(false);
 
   const handleSelectVendor = (key: string) => {
     setSelectedVendorKey(key);
@@ -914,6 +917,26 @@ const VendorOverview: React.FC = () => {
                         >
                           FD Bond
                         </Button>
+                        <Button
+                          size="small"
+                          variant="contained"
+                          startIcon={<AddShoppingCartIcon sx={{ fontSize: 16 }} />}
+                          onClick={() => setAddOnDialogOpen(true)}
+                          sx={{
+                            background: 'linear-gradient(135deg, #0a2558 0%, #1e3a8a 100%)',
+                            color: '#ffffff',
+                            fontWeight: 700,
+                            fontSize: '0.78rem',
+                            textTransform: 'none',
+                            borderRadius: '8px',
+                            px: 1.6,
+                            py: 0.6,
+                            boxShadow: '0 2px 8px rgba(10,37,88,0.25)',
+                            '&:hover': { background: 'linear-gradient(135deg, #1e3a8a 0%, #0a2558 100%)' },
+                          }}
+                        >
+                          Add-On Package
+                        </Button>
                       </Box>
                     </Box>
                   </Box>
@@ -1212,13 +1235,12 @@ const VendorOverview: React.FC = () => {
                               <Box component="table" sx={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.82rem' }}>
                                 <Box component="thead" sx={{ bgcolor: '#0a2558', color: '#ffffff' }}>
                                   <Box component="tr">
-                                    <Box component="th" sx={{ p: 1.25, textAlign: 'left', fontWeight: 700 }}>From Vendor</Box>
+                                    <Box component="th" sx={{ p: 1.25, textAlign: 'left', fontWeight: 700 }}>Vendor</Box>
                                     <Box component="th" sx={{ p: 1.25, textAlign: 'left', fontWeight: 700 }}>Level / Rate</Box>
-                                    <Box component="th" sx={{ p: 1.25, textAlign: 'right', fontWeight: 700 }}>Daily ROI</Box>
-                                    <Box component="th" sx={{ p: 1.25, textAlign: 'right', fontWeight: 700 }}>Received Until Now</Box>
-                                    <Box component="th" sx={{ p: 1.25, textAlign: 'right', fontWeight: 700 }}>Pending Amount</Box>
-                                    <Box component="th" sx={{ p: 1.25, textAlign: 'center', fontWeight: 700 }}>Days Progress</Box>
-                                    <Box component="th" sx={{ p: 1.25, textAlign: 'center', fontWeight: 700 }}>Pending Days</Box>
+                                    <Box component="th" sx={{ p: 1.25, textAlign: 'right', fontWeight: 700 }}>ROI</Box>
+                                    <Box component="th" sx={{ p: 1.25, textAlign: 'right', fontWeight: 700 }}>Received</Box>
+                                    <Box component="th" sx={{ p: 1.25, textAlign: 'right', fontWeight: 700 }}>Pending</Box>
+                                    <Box component="th" sx={{ p: 1.25, textAlign: 'center', fontWeight: 700 }}>Progress</Box>
                                     <Box component="th" sx={{ p: 1.25, textAlign: 'center', fontWeight: 700 }}>Status</Box>
                                   </Box>
                                 </Box>
@@ -1281,9 +1303,6 @@ const VendorOverview: React.FC = () => {
                                             },
                                           }}
                                         />
-                                      </Box>
-                                      <Box component="td" sx={{ p: 1.25, textAlign: 'center', fontWeight: 800, color: sch.remainingDays > 0 ? '#c2410c' : '#15803d', whiteSpace: 'nowrap' }}>
-                                        {sch.remainingDays} Days
                                       </Box>
                                       <Box component="td" sx={{ p: 1.25, textAlign: 'center' }}>
                                         <Chip
@@ -1635,6 +1654,12 @@ const VendorOverview: React.FC = () => {
           )}
         </Grid>
       </Grid>
+
+      <AdminDirectAddOnDialog
+        open={addOnDialogOpen}
+        onClose={() => setAddOnDialogOpen(false)}
+        initialVendor={selectedVendor}
+      />
     </Box>
   );
 };
