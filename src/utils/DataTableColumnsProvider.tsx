@@ -785,7 +785,7 @@ export const getMembersColumns = (
     },
     {
       name: "Password",
-      selector: (row: any) => row.password,
+      selector: (row: any) => row.password ?? "-",
       sortable: true,
     },
     {
