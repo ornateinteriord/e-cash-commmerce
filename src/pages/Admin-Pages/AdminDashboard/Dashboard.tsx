@@ -659,7 +659,7 @@ const AdminDashboard = () => {
                 Product Level Wallet
               </Typography>
               <Typography variant="h4" sx={{ color: '#0F172A', fontWeight: 900, mb: 1, fontSize: { xs: '1.35rem', sm: '1.45rem', xl: '1.65rem' }, lineHeight: 1.2 }}>
-                ₹{((roiSummary?.totalROIDistributed || 0) * 0.45).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                ₹{(roiSummary?.totalProductLevelBalance || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
               </Typography>
               <Typography variant="caption" sx={{ color: '#64748B', fontWeight: 600, display: 'block', mb: 2, fontSize: '0.73rem', minHeight: { sm: '36px' }, lineHeight: 1.4 }}>
                 Dedicated multi-tier product level MLM bonus pool

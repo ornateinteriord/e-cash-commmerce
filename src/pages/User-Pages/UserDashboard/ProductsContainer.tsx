@@ -1,4 +1,4 @@
-import React, { useContext } from 'react';
+import React, { useContext, useState } from 'react';
 import {
   Box,
   Typography,
@@ -9,14 +9,17 @@ import { useNavigate } from 'react-router-dom';
 import AccountBalanceWalletIcon from '@mui/icons-material/AccountBalanceWallet';
 import CheckCircleIcon from '@mui/icons-material/CheckCircle';
 import ArrowForwardIosIcon from '@mui/icons-material/ArrowForwardIos';
+import AutoGraphIcon from '@mui/icons-material/AutoGraph';
 import UserContext from '../../../context/user/userContext';
 import { useGetWalletOverview } from '../../../api/Memeber';
 import { useGetMemberAddOns } from '../../../api/Packages';
+import IncomeOverviewDialog from './IncomeOverviewDialog';
 
 const ProductsContainer: React.FC = () => {
   const navigate = useNavigate();
   const { user } = useContext(UserContext);
   const memberId = user?.Member_id || '';
+  const [incomeOverviewOpen, setIncomeOverviewOpen] = useState(false);
 
   const { data: walletOverview } = useGetWalletOverview(memberId);
   const { data: memberAddons } = useGetMemberAddOns(memberId);
@@ -173,8 +176,55 @@ const ProductsContainer: React.FC = () => {
               View Plan Details
             </Button>
           )}
+
+          {/* Income Overview Clickable Box */}
+          <Box
+            role="button"
+            tabIndex={0}
+            onClick={() => setIncomeOverviewOpen(true)}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                setIncomeOverviewOpen(true);
+              }
+            }}
+            sx={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              gap: 1,
+              bgcolor: '#FFF7ED',
+              px: 1.8,
+              py: 0.75,
+              borderRadius: '12px',
+              border: '1.5px solid #FED7AA',
+              width: { xs: '100%', sm: '190px' },
+              cursor: 'pointer',
+              boxShadow: '0 2px 8px rgba(254, 128, 1, 0.08)',
+              transition: 'all 0.2s ease',
+              '&:hover': {
+                bgcolor: '#FFEDD5',
+                borderColor: '#FE8001',
+                transform: 'translateY(-1px)',
+                boxShadow: '0 4px 12px rgba(254, 128, 1, 0.16)',
+              },
+            }}
+          >
+            <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.8 }}>
+              <AutoGraphIcon sx={{ fontSize: 16, color: '#EA580C' }} />
+              <Typography variant="caption" sx={{ color: '#9A3412', fontWeight: 800, fontSize: '0.76rem' }}>
+                Income Overview
+              </Typography>
+            </Box>
+            <ArrowForwardIosIcon sx={{ fontSize: 11, color: '#EA580C' }} />
+          </Box>
         </Box>
       </Box>
+
+      <IncomeOverviewDialog
+        open={incomeOverviewOpen}
+        onClose={() => setIncomeOverviewOpen(false)}
+      />
     </Box>
   );
 };

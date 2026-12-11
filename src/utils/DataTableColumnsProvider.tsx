@@ -2777,7 +2777,7 @@ export const getProductLevelWalletColumns = () => [
     )
   },
   {
-    name: "Vendor Name (ID)",
+    name: "Customer Name (ID)",
     selector: (row: any) => formatSourceVendorNameAndCode(row),
     sortable: true,
     minWidth: "180px",
