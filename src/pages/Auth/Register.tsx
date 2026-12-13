@@ -140,13 +140,43 @@ const Register = () => {
     };
   }, []);
 
-  const setupRecaptcha = () => {
-    if (!(window as any).registerRecaptchaVerifier) {
-      (window as any).registerRecaptchaVerifier = new RecaptchaVerifier(auth, 'register-recaptcha', {
-        size: 'invisible',
-        callback: () => {}
-      });
+  const clearRecaptcha = () => {
+    if ((window as any).registerRecaptchaVerifier) {
+      try {
+        (window as any).registerRecaptchaVerifier.clear();
+      } catch (e) {}
+      (window as any).registerRecaptchaVerifier = null;
     }
+    const container = document.getElementById('register-recaptcha');
+    if (container) {
+      container.innerHTML = '';
+    }
+  };
+
+  const setupRecaptcha = () => {
+    clearRecaptcha();
+    const container = document.getElementById('register-recaptcha');
+    if (!container) {
+      throw new Error('reCAPTCHA container not found');
+    }
+    const freshElement = document.createElement('div');
+    container.appendChild(freshElement);
+
+    const verifier = new RecaptchaVerifier(auth, freshElement, {
+      size: 'invisible',
+      callback: () => {},
+      'expired-callback': () => {
+        clearRecaptcha();
+        setIsSendingOTP(false);
+      },
+      'error-callback': () => {
+        clearRecaptcha();
+        setIsSendingOTP(false);
+        toast.error("reCAPTCHA verification failed. Please try again.");
+      }
+    });
+    (window as any).registerRecaptchaVerifier = verifier;
+    return verifier;
   };
 
   const { data: sponsorData, isLoading, isError, error, refetch } = useGetSponserRef(formData.Sponsor_code);
@@ -183,10 +213,15 @@ const Register = () => {
       // 2. Format phone number with +91 country code for Firebase
       const formattedPhone = `+91${cleanMobile}`;
 
-      // 3. Setup Recaptcha and trigger real Firebase SMS
-      setupRecaptcha();
-      const appVerifier = (window as any).registerRecaptchaVerifier;
-      const confirmation = await signInWithPhoneNumber(auth, formattedPhone, appVerifier);
+      // 3. Setup Recaptcha and trigger real Firebase SMS (with 25s timeout so it never hangs)
+      const appVerifier = setupRecaptcha();
+      const timeoutPromise = new Promise<never>((_, reject) =>
+        setTimeout(() => reject(new Error("OTP request timed out. Please check your connection or try again.")), 25000)
+      );
+      const confirmation = await Promise.race([
+        signInWithPhoneNumber(auth, formattedPhone, appVerifier),
+        timeoutPromise
+      ]);
       setConfirmationResult(confirmation);
 
       setOtp("");
@@ -195,12 +230,7 @@ const Register = () => {
       toast.success("OTP sent to your mobile phone via SMS!");
     } catch (error: any) {
       console.error("Firebase SMS Error:", error);
-      if ((window as any).registerRecaptchaVerifier) {
-        try {
-          (window as any).registerRecaptchaVerifier.clear();
-        } catch (e) {}
-        (window as any).registerRecaptchaVerifier = null;
-      }
+      clearRecaptcha();
       const msg = error.code === 'auth/invalid-phone-number'
         ? "Invalid phone number format."
         : error.code === 'auth/too-many-requests'
