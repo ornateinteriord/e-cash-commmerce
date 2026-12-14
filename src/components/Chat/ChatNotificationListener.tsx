@@ -36,6 +36,7 @@ const ChatNotificationListener: React.FC = () => {
         if (!isLoggedIn) return;
 
         const socket = initializeSocket();
+        if (!socket) return;
 
         if (!socket.connected) {
             socket.connect();

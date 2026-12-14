@@ -1,9 +1,12 @@
-import { io, Socket } from 'socket.io-client';
-import TokenService from '../api/token/tokenService';
+import { /* io, */ Socket } from 'socket.io-client';
+// import TokenService from '../api/token/tokenService';
 
 let socket: Socket | null = null;
 
-export const initializeSocket = (): Socket => {
+export const initializeSocket = (): Socket | null => {
+    // Socket.IO disabled for now
+    return null;
+    /*
     const token = TokenService.getToken();
     const memberId = TokenService.getMemberId();
 
@@ -51,6 +54,7 @@ export const initializeSocket = (): Socket => {
     });
 
     return socket;
+    */
 };
 
 export const getSocket = (): Socket | null => {

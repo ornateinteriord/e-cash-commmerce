@@ -35,7 +35,7 @@ const SupportChat: React.FC = () => {
                 }
 
                 const socket = initializeSocket();
-                if (!socket.connected) {
+                if (socket && !socket.connected) {
                     socket.connect();
                 }
 
