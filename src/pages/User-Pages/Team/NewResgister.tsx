@@ -11,6 +11,7 @@ import UserContext from '../../../context/user/userContext';
 import { useSignupMutation } from '../../../api/Auth';
 import LoadingComponent from '../../../components/common/LoadingComponent';
 import { toast } from 'react-toastify';
+import { getEmailValidationError } from '../../../utils/common';
 
 const COUNTRIES = [
   "United States", "United Kingdom", "Canada", "Australia", "India", 
@@ -65,6 +66,11 @@ const NewResgister: React.FC = () => {
     }
     if (formData.password && formData.password.length <= 5) {
       setErrorMessage("Password must be at least 6 characters*");
+      return;
+    }
+    const emailErr = getEmailValidationError(formData.email);
+    if (emailErr) {
+      toast.error(emailErr);
       return;
     }
     try {
@@ -226,11 +232,13 @@ const NewResgister: React.FC = () => {
                 type="email"
                 value={formData.email || ''}
                 onChange={handleInputChange}
+                error={Boolean(getEmailValidationError(formData.email))}
+                helperText={getEmailValidationError(formData.email)}
                 fullWidth
                 variant="outlined"
                 placeholder="Enter email address"
                 InputProps={{
-                  startAdornment: <InputAdornment position="start"><EmailIcon sx={{ color: '#0284C7' }} /></InputAdornment>,
+                  startAdornment: <InputAdornment position="start"><EmailIcon sx={{ color: getEmailValidationError(formData.email) ? '#ef4444' : '#0284C7' }} /></InputAdornment>,
                 }}
                 sx={textFieldStyles}
               />

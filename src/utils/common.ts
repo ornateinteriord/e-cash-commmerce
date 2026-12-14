@@ -49,3 +49,29 @@ export const getFormattedDateTime = (date: Date | string) => {
         return "-";
     }
 };
+
+export const getEmailValidationError = (rawEmail?: string | null): string => {
+    const email = String(rawEmail || "").trim();
+    if (!email) return "";
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
+        return "Please enter a valid email address (e.g. name@gmail.com)";
+    }
+    const domain = email.split("@")[1]?.toLowerCase() || "";
+    const typoSuggestions: Record<string, string> = {
+        "gmall.com": "gmail.com",
+        "gmai.com": "gmail.com",
+        "gmil.com": "gmail.com",
+        "gnail.com": "gmail.com",
+        "gamil.com": "gmail.com",
+        "gmail.co": "gmail.com",
+        "gmail.cm": "gmail.com",
+        "yaho.com": "yahoo.com",
+        "yahooo.com": "yahoo.com",
+        "hotmal.com": "hotmail.com",
+        "outlok.com": "outlook.com",
+    };
+    if (typoSuggestions[domain]) {
+        return `Invalid email domain "${domain}". Did you mean ${typoSuggestions[domain]}?`;
+    }
+    return "";
+};

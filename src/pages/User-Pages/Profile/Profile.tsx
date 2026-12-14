@@ -12,6 +12,7 @@ import UserContext from "../../../context/user/userContext";
 import { useGetMemberDetails, useUpdateMember } from '../../../api/Memeber';
 import TokenService from '../../../api/token/tokenService';
 import LoadingComponent from '../../../components/common/LoadingComponent';
+import { getEmailValidationError } from '../../../utils/common';
 
 const Profile: React.FC = () => {
   const navigate = useNavigate();
@@ -344,12 +345,14 @@ const Profile: React.FC = () => {
                     type="email"
                     value={formData.email}
                     onChange={handleInputChange}
+                    error={Boolean(getEmailValidationError(formData.email))}
+                    helperText={getEmailValidationError(formData.email)}
                     fullWidth
                     placeholder="name@example.com"
                     InputProps={{
                       startAdornment: (
                         <InputAdornment position="start">
-                          <EmailOutlinedIcon sx={{ color: '#64748B' }} />
+                          <EmailOutlinedIcon sx={{ color: getEmailValidationError(formData.email) ? '#EF4444' : '#64748B' }} />
                         </InputAdornment>
                       ),
                     }}

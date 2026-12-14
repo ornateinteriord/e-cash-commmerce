@@ -5,6 +5,7 @@ import SaveIcon from '@mui/icons-material/Save';
 import CancelIcon from '@mui/icons-material/Cancel';
 import AddIcon from '@mui/icons-material/Add';
 import { useGetAgentById } from '../queries/admin/index';
+import { getEmailValidationError } from './common';
 
 interface AgentFormData {
     agent_id?: string;
@@ -287,6 +288,8 @@ const AgentModifyDialog: React.FC<AgentModifyDialogProps> = ({
                                 type="email"
                                 value={formData.emailid}
                                 onChange={handleChange}
+                                error={Boolean(getEmailValidationError(formData.emailid))}
+                                helperText={getEmailValidationError(formData.emailid)}
                                 size="small"
                             />
                         </Grid>

@@ -2,13 +2,13 @@ import { initializeApp } from "firebase/app";
 import { getAuth } from "firebase/auth";
 
 const firebaseConfig = {
-  apiKey: "AIzaSyCiDNSutcbEiTHcJRYwTYRTwZ26R1VrkxY",
-  authDomain: "eshopy-60abb.firebaseapp.com",
-  projectId: "eshopy-60abb",
-  storageBucket: "eshopy-60abb.firebasestorage.app",
-  messagingSenderId: "12849385764",
-  appId: "1:12849385764:web:e0c7b677683b549f19a3b1",
-  measurementId: "G-9W3JCM9C9L"
+  apiKey: "AIzaSyBdWb7xkJuGZJ9An2iTLYHzDbWSM4xwEBs",
+  authDomain: "usdt-a1c51.firebaseapp.com",
+  projectId: "usdt-a1c51",
+  storageBucket: "usdt-a1c51.firebasestorage.app",
+  messagingSenderId: "735136106491",
+  appId: "1:735136106491:web:721fda445b471d04032d5e",
+  measurementId: "G-Y808XPQTNW"
 };
 
 const app = initializeApp(firebaseConfig);

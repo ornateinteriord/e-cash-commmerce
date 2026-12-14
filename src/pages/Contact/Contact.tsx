@@ -1,7 +1,11 @@
+import { useState } from 'react';
 import { Container, Typography, Box, Grid, TextField, Button, Paper } from '@mui/material';
 import { Phone, Mail, MapPin, Send } from 'lucide-react';
+import { getEmailValidationError } from '../../utils/common';
 
 const Contact = () => {
+    const [email, setEmail] = useState('');
+    const emailError = getEmailValidationError(email);
     return (
         <Box sx={{ bgcolor: "#ffffff", minHeight: "100vh", color: "#1e293b", pb: 12 }}>
             
@@ -66,7 +70,16 @@ const Contact = () => {
                                     <TextField fullWidth label="Full Name" variant="outlined" />
                                 </Grid>
                                 <Grid item xs={12} sm={6}>
-                                    <TextField fullWidth label="Email Address" variant="outlined" type="email" />
+                                    <TextField
+                                        fullWidth
+                                        label="Email Address"
+                                        variant="outlined"
+                                        type="email"
+                                        value={email}
+                                        onChange={(e) => setEmail(e.target.value)}
+                                        error={Boolean(emailError)}
+                                        helperText={emailError}
+                                    />
                                 </Grid>
                                 <Grid item xs={12} sm={6}>
                                     <TextField fullWidth label="Phone Number" variant="outlined" />

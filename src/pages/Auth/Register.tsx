@@ -3,8 +3,8 @@ import { useNavigate, Link, useSearchParams } from 'react-router-dom';
 import {
   Box, TextField, Button, Typography, InputAdornment, FormControl, FormLabel,
   FormControlLabel, Radio, RadioGroup, Checkbox, FormHelperText, Dialog,
-  DialogTitle, DialogContent, DialogActions, Grid, useTheme, useMediaQuery,
-  Avatar, MenuItem, IconButton, CircularProgress
+  DialogTitle, DialogContent, DialogActions, Grid,
+  MenuItem, IconButton, CircularProgress
 } from '@mui/material';
 import {
   Visibility, VisibilityOff, CheckCircle as CheckCircleIcon,
@@ -21,11 +21,11 @@ import LocationOnIcon from "@mui/icons-material/LocationOn";
 import PhoneIcon from "@mui/icons-material/Phone";
 import WcIcon from "@mui/icons-material/Wc";
 import PublicIcon from '@mui/icons-material/Public';
-import AutoAwesomeIcon from '@mui/icons-material/AutoAwesome';
 import { useGetSponserRef, useSignupMutation } from '../../api/Auth';
 import { post } from '../../api/Api';
 import LoadingComponent from '../../components/common/LoadingComponent';
 import { MuiOtpInput } from 'mui-one-time-password-input';
+import { getEmailValidationError } from '../../utils/common';
 import { toast } from 'react-toastify';
 import { auth } from '../../firebase';
 import { RecaptchaVerifier, signInWithPhoneNumber, ConfirmationResult } from 'firebase/auth';
@@ -47,8 +47,6 @@ const COUNTRIES = [
 
 const Register = () => {
   const navigate = useNavigate();
-  const theme = useTheme();
-  const isMobile = useMediaQuery(theme.breakpoints.down('md'));
   const [searchParams] = useSearchParams();
   const refCode = searchParams.get("ref") || searchParams.get("referralcode") || searchParams.get("referralCode") || "";
 
@@ -276,8 +274,19 @@ const Register = () => {
   }, [refCode]);
 
   useEffect(() => {
-    if (formData.Sponsor_code && formData.Sponsor_code.length >= 3) refetch();
-  }, [formData.Sponsor_code, refetch]);
+    const code = (formData.Sponsor_code || '').trim();
+    if (!code) return;
+
+    // Only auto-fetch after a full 6-digit vendor code or 10-digit mobile/ID (debounced),
+    // or on blur for other formats, so intermediate keystrokes don't trigger 404s.
+    const isFullNumeric = /^\d{6}$/.test(code) || /^\d{10}$/.test(code);
+    if (!isFullNumeric && !refCode) return;
+
+    const timer = setTimeout(() => {
+      refetch();
+    }, 600);
+    return () => clearTimeout(timer);
+  }, [formData.Sponsor_code, refCode, refetch]);
 
   useEffect(() => {
     if (sponsorData && sponsorData.name) {
@@ -288,6 +297,8 @@ const Register = () => {
   }, [sponsorData, isError]);
 
   const sponsorError = isError && error instanceof Error ? error.message : "";
+
+  const emailError = getEmailValidationError(formData.email);
 
   const handleSponsorCodeChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setFormData(prev => ({ ...prev, Sponsor_code: e.target.value, Sponsor_name: "" }));
@@ -336,6 +347,9 @@ const Register = () => {
     if (!formData.Sponsor_code || formData.Sponsor_code.length < 3) return setErrorMessage("Valid sponsor code is required");
     if (!formData.Sponsor_name) return setErrorMessage("Please enter a valid sponsor code");
     if (!formData.country) return setErrorMessage("Country is required");
+    if (!formData.email.trim() || emailError) {
+      return setErrorMessage(emailError || "Please enter a valid email address");
+    }
     if (!/^\d{10}$/.test(formData.mobileno)) return setErrorMessage("Please enter a valid 10-digit mobile number");
 
     if (!isMobileVerified) {
@@ -446,22 +460,6 @@ const Register = () => {
               boxShadow: '0 6px 20px rgba(0, 0, 0, 0.12)'
             }}
           />
-          {!isMobile && (
-            <Box sx={{ display: 'flex', gap: 3, mt: 2 }}>
-              {[
-                { label: 'Secure', icon: <LockIcon /> },
-                { label: 'Global', icon: <PublicIcon /> },
-                { label: 'Premium', icon: <AutoAwesomeIcon /> }
-              ].map((item, i) => (
-                <Box key={i} sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 1 }}>
-                  <Avatar sx={{ bgcolor: 'rgba(254, 128, 1,  )', color: '#FE8001', width: 56, height: 56, border: '1.5px solid #F4C95D' }}>
-                    {item.icon}
-                  </Avatar>
-                  <Typography variant="caption" sx={{ color: '#7a5060', fontWeight: 700 }}>{item.label}</Typography>
-                </Box>
-              ))}
-            </Box>
-          )}
         </Box>
 
         {/* Right Form Card */}
@@ -545,7 +543,12 @@ const Register = () => {
                 <TextField
                   required fullWidth name="email" placeholder="Email Address" type="email"
                   value={formData.email} onChange={handleChange}
-                  InputProps={{ startAdornment: <InputAdornment position="start"><EmailIcon sx={{ color: "#b08090" }} /></InputAdornment> }}
+                  error={Boolean(emailError)}
+                  helperText={emailError}
+                  FormHelperTextProps={{
+                    sx: { color: '#e53e3e', fontSize: '0.72rem', mt: 0.5, fontWeight: 600 }
+                  }}
+                  InputProps={{ startAdornment: <InputAdornment position="start"><EmailIcon sx={{ color: emailError ? "#e53e3e" : "#b08090" }} /></InputAdornment> }}
                   sx={textFieldStyles}
                 />
               </Grid>

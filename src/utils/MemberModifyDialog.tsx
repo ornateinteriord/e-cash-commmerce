@@ -4,6 +4,7 @@ import CloseIcon from '@mui/icons-material/Close';
 import SaveIcon from '@mui/icons-material/Save';
 import CancelIcon from '@mui/icons-material/Cancel';
 import { useGetMemberById, useGetAgentById } from '../queries/admin/index';
+import { getEmailValidationError } from './common';
 
 interface MemberFormData {
   member_id?: string;
@@ -459,6 +460,8 @@ const MemberModifyDialog: React.FC<ModifyDialogProps> = ({
                 type="email"
                 value={formData.emailid}
                 onChange={handleChange}
+                error={Boolean(getEmailValidationError(formData.emailid))}
+                helperText={getEmailValidationError(formData.emailid)}
                 size="small"
               />
             </Grid>
@@ -785,8 +788,11 @@ const AgentModifyDialog: React.FC<{
                 fullWidth
                 label="Email ID"
                 name="emailid"
+                type="email"
                 value={formData.emailid}
                 onChange={handleChange}
+                error={Boolean(getEmailValidationError(formData.emailid))}
+                helperText={getEmailValidationError(formData.emailid)}
                 size="small"
               />
             </Grid>

@@ -6,6 +6,7 @@ import { MuiOtpInput } from 'mui-one-time-password-input';
 import LogBg from "../../assets/log_bg.jpg"; // Import the logo
 import { useResetpassword } from '../../api/Auth';
 import LoadingComponent from '../../components/common/LoadingComponent';
+import { getEmailValidationError } from '../../utils/common';
 
 const ResetPassword = () => {
   const [step, setStep] = useState(1);
@@ -27,6 +28,11 @@ const ResetPassword = () => {
     e.preventDefault();
     try {
       if (step === 1 && formData.email) {
+        const emailErr = getEmailValidationError(formData.email);
+        if (emailErr) {
+          setErrorMessage(emailErr);
+          return;
+        }
         mutate({ email: formData.email });
         setStep((prev) => prev + 1);
       } else if (step === 2 && otp.length === 6) {
@@ -114,6 +120,8 @@ const ResetPassword = () => {
                   value={formData.email || ""}
                   onChange={handleChange}
                   disabled={step > 1}
+                  error={Boolean(getEmailValidationError(formData.email))}
+                  helperText={getEmailValidationError(formData.email)}
                   InputProps={{
                     startAdornment: (
                       <InputAdornment position="start">
