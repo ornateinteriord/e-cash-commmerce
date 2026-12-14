@@ -1171,3 +1171,17 @@ export const useTransferP2PWallet = () => {
     },
   });
 };
+
+export const useGetDownlineHierarchy = (enabled: boolean = true) => {
+  return useQuery({
+    queryKey: ["userDownlineHierarchy"],
+    queryFn: async () => {
+      const response = await get("/user/downline-hierarchy");
+      if (response?.success) {
+        return response.data;
+      }
+      throw new Error(response?.message || "Failed to fetch downline hierarchy");
+    },
+    enabled,
+  });
+};
