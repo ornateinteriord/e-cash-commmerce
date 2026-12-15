@@ -715,7 +715,7 @@ const AdminDashboard = () => {
           PLATFORM OVERVIEW
         </Typography>
         <Grid container spacing={{ xs: 1.5, sm: 2, md: 2.5 }} alignItems="stretch">
-          <Grid item xs={6} sm={4} md={4} lg={4} xl={2} sx={{ display: 'flex' }}>
+          <Grid item xs={6} sm={4} md={4} lg={4} xl={4} sx={{ display: 'flex' }}>
             <StatCard
               amount={totalMembers}
               title="Total Vendors"
@@ -725,7 +725,7 @@ const AdminDashboard = () => {
               onClick={() => navigate('/admin/members')}
             />
           </Grid>
-          <Grid item xs={6} sm={4} md={4} lg={4} xl={2} sx={{ display: 'flex' }}>
+          <Grid item xs={6} sm={4} md={4} lg={4} xl={4} sx={{ display: 'flex' }}>
             <StatCard
               amount={activeMembers}
               title="Active Vendors"
@@ -735,7 +735,7 @@ const AdminDashboard = () => {
               onClick={() => navigate('/admin/members/active')}
             />
           </Grid>
-          <Grid item xs={6} sm={4} md={4} lg={4} xl={2} sx={{ display: 'flex' }}>
+          <Grid item xs={6} sm={4} md={4} lg={4} xl={4} sx={{ display: 'flex' }}>
             <StatCard
               amount={pendingMembers}
               title="Pending Vendors"
@@ -745,7 +745,7 @@ const AdminDashboard = () => {
               onClick={() => navigate('/admin/members/pending')}
             />
           </Grid>
-          <Grid item xs={6} sm={4} md={4} lg={4} xl={2} sx={{ display: 'flex' }}>
+          <Grid item xs={6} sm={4} md={4} lg={4} xl={4} sx={{ display: 'flex' }}>
             <StatCard
               amount={`₹${(roiSummary?.totalROIDistributed || 0).toLocaleString()}`}
               title="Daily Incentive"
@@ -755,7 +755,7 @@ const AdminDashboard = () => {
               onClick={() => navigate('/admin/income/daily-payouts')}
             />
           </Grid>
-          <Grid item xs={6} sm={4} md={4} lg={4} xl={2} sx={{ display: 'flex' }}>
+          <Grid item xs={6} sm={4} md={4} lg={4} xl={4} sx={{ display: 'flex' }}>
             <StatCard
               amount={`₹${totalLevelBenefits.toLocaleString()}`}
               title="Vendor Benefits"
@@ -765,7 +765,7 @@ const AdminDashboard = () => {
               onClick={() => navigate('/admin/income/level-benefits')}
             />
           </Grid>
-          <Grid item xs={6} sm={4} md={4} lg={4} xl={2} sx={{ display: 'flex' }}>
+          <Grid item xs={6} sm={4} md={4} lg={4} xl={4} sx={{ display: 'flex' }}>
             <StatCard
               amount={activeSchedulesCount}
               title="Vendor Level Benefits"
