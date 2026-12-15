@@ -1361,198 +1361,6 @@ const UserDashboard = () => {
             </IconButton>
           </Box>
         </Paper>
-
-        {/* 2. Refer a Customer Container (Fresh Emerald-Teal Gradient - Exact Same Dimensions) */}
-        <Paper
-          elevation={0}
-          onClick={() => handleOpenReferralQR('customer')}
-          sx={{
-            display: 'flex',
-            flexDirection: { xs: 'column', sm: 'row' },
-            alignItems: { xs: 'stretch', sm: 'center' },
-            justifyContent: 'space-between',
-            gap: { xs: 1.5, sm: 1.5 },
-            p: { xs: '14px 16px', sm: '14px 20px' },
-            borderRadius: '18px',
-            background: 'linear-gradient(135deg, #059669 0%, #10B981 50%, #14B8A6 100%)',
-            boxShadow: '0 8px 24px rgba(16, 185, 129, 0.24)',
-            border: '1px solid rgba(255, 255, 255, 0.22)',
-            color: '#FFFFFF',
-            position: 'relative',
-            overflow: 'hidden',
-            cursor: 'pointer',
-            transition: 'all 0.25s cubic-bezier(0.4, 0, 0.2, 1)',
-            '&:hover': {
-              transform: 'translateY(-2px)',
-              boxShadow: '0 12px 32px rgba(16, 185, 129, 0.38)'
-            },
-            '&:active': {
-              transform: 'scale(0.99)'
-            }
-          }}
-        >
-          {/* Ambient light */}
-          <Box sx={{
-            position: 'absolute', top: -30, right: -30,
-            width: 100, height: 100, borderRadius: '50%',
-            background: 'radial-gradient(circle, rgba(255, 255, 255, 0.25) 0%, transparent 70%)',
-            pointerEvents: 'none'
-          }} />
-
-          {/* Left: Icon + Title & Code */}
-          <Box sx={{ display: 'flex', alignItems: 'center', gap: { xs: 1.2, sm: 1.5 }, minWidth: 0, flex: 1, zIndex: 1 }}>
-            <Box
-              sx={{
-                width: { xs: 38, sm: 44 },
-                height: { xs: 38, sm: 44 },
-                borderRadius: '13px',
-                bgcolor: 'rgba(255, 255, 255, 0.2)',
-                backdropFilter: 'blur(8px)',
-                border: '1px solid rgba(255, 255, 255, 0.3)',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                flexShrink: 0,
-                color: '#FFFFFF',
-                boxShadow: '0 4px 12px rgba(0,0,0,0.1)'
-              }}
-            >
-              <ShoppingCartIcon sx={{ fontSize: { xs: 22, sm: 25 } }} />
-            </Box>
-            <Box sx={{ minWidth: 0, flex: 1 }}>
-              <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.8, flexWrap: 'wrap' }}>
-                <Typography
-                  noWrap
-                  sx={{
-                    fontWeight: 900,
-                    fontSize: { xs: '0.92rem', sm: '1.05rem' },
-                    color: '#FFFFFF',
-                    lineHeight: 1.2,
-                  }}
-                >
-                  Refer a Customer
-                </Typography>
-                {referralCode && (
-                  <Chip
-                    label={`Code: ${referralCode}`}
-                    size="small"
-                    sx={{
-                      bgcolor: 'rgba(255, 255, 255, 0.2)',
-                      color: '#FFFFFF',
-                      fontWeight: 800,
-                      fontSize: '0.65rem',
-                      height: '19px',
-                      border: '1px solid rgba(255, 255, 255, 0.35)',
-                      flexShrink: 0
-                    }}
-                  />
-                )}
-              </Box>
-              <Typography
-                noWrap
-                sx={{
-                  fontSize: { xs: '0.72rem', sm: '0.8rem' },
-                  color: '#D1FAE5',
-                  fontWeight: 600,
-                  mt: 0.2,
-                }}
-              >
-                Share customer referral link to shop on E-shopy & earn rewards
-              </Typography>
-            </Box>
-          </Box>
-
-          {/* Right: QR, Copy & Share Buttons */}
-          <Box sx={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: { xs: 1, sm: 1 },
-            flexShrink: 0,
-            zIndex: 1,
-            width: { xs: '100%', sm: 'auto' },
-            justifyContent: { xs: 'space-between', sm: 'flex-end' }
-          }}>
-            <Button
-              onClick={(e) => {
-                e.stopPropagation();
-                handleOpenReferralQR('customer');
-              }}
-              startIcon={<QrCode2Icon sx={{ fontSize: '16px !important' }} />}
-              sx={{
-                flex: { xs: 1, sm: 'none' },
-                bgcolor: '#FFFFFF',
-                color: '#059669',
-                borderRadius: '11px',
-                fontWeight: 850,
-                fontSize: { xs: '0.78rem', sm: '0.85rem' },
-                textTransform: 'none',
-                px: { xs: 1.3, sm: 1.8 },
-                py: { xs: 0.7, sm: 0.75 },
-                boxShadow: '0 4px 14px rgba(0,0,0,0.18)',
-                '&:hover': {
-                  bgcolor: '#ECFDF5',
-                  transform: 'translateY(-1px)',
-                  boxShadow: '0 6px 18px rgba(0,0,0,0.22)'
-                },
-                transition: 'all 0.2s ease',
-                whiteSpace: 'nowrap'
-              }}
-            >
-              QR Code
-            </Button>
-            <Button
-              onClick={(e) => {
-                e.stopPropagation();
-                handleCopyCustomerReferralLink();
-              }}
-              startIcon={<ContentCopyIcon sx={{ fontSize: '15px !important' }} />}
-              sx={{
-                flex: { xs: 1, sm: 'none' },
-                bgcolor: '#FFFFFF',
-                color: '#059669',
-                borderRadius: '11px',
-                fontWeight: 850,
-                fontSize: { xs: '0.78rem', sm: '0.85rem' },
-                textTransform: 'none',
-                px: { xs: 1.3, sm: 1.8 },
-                py: { xs: 0.7, sm: 0.75 },
-                boxShadow: '0 4px 14px rgba(0,0,0,0.18)',
-                '&:hover': {
-                  bgcolor: '#ECFDF5',
-                  transform: 'translateY(-1px)',
-                  boxShadow: '0 6px 18px rgba(0,0,0,0.22)'
-                },
-                transition: 'all 0.2s ease',
-                whiteSpace: 'nowrap'
-              }}
-            >
-              Copy Link
-            </Button>
-            <IconButton
-              onClick={(e) => {
-                e.stopPropagation();
-                handleShareCustomerReferral();
-              }}
-              title="Share"
-              sx={{
-                bgcolor: 'rgba(255, 255, 255, 0.2)',
-                color: '#FFFFFF',
-                borderRadius: '11px',
-                width: { xs: 36, sm: 38 },
-                height: { xs: 36, sm: 38 },
-                border: '1px solid rgba(255, 255, 255, 0.35)',
-                '&:hover': {
-                  bgcolor: 'rgba(255, 255, 255, 0.32)',
-                  transform: 'scale(1.05)'
-                },
-                transition: 'all 0.2s ease',
-                flexShrink: 0
-              }}
-            >
-              <ShareIcon sx={{ fontSize: { xs: 18, sm: 19 } }} />
-            </IconButton>
-          </Box>
-        </Paper>
       </Box>
 
       {/* Team & Referral Stats (Compact) */}
@@ -2058,6 +1866,301 @@ const UserDashboard = () => {
             </Box>
           </Box>
         </Box>
+      </Box>
+
+      {/* ── CUSTOMER BANNER (eshopy-B) & REFER A CUSTOMER CONTAINER ── */}
+      <Box sx={{ mt: 3, mb: 3.5, display: 'flex', flexDirection: 'column', gap: 1.5 }}>
+        <Paper
+          elevation={0}
+          sx={{
+            position: 'relative',
+            borderRadius: { xs: '16px', sm: '20px' },
+            overflow: 'hidden',
+            border: '1.5px solid #FED7AA',
+            boxShadow: '0 8px 24px rgba(254, 128, 1, 0.14)',
+            background: 'linear-gradient(135deg, #FFF7ED 0%, #FFEDD5 55%, #FEF3C7 100%)',
+            width: '100%',
+            height: { xs: 145, sm: 190, md: 225 },
+            display: 'flex',
+            alignItems: 'stretch',
+            justifyContent: 'space-between',
+          }}
+        >
+          {/* Left Promo Content */}
+          <Box
+            sx={{
+              flex: 1,
+              minWidth: 0,
+              px: { xs: 1.8, sm: 3 },
+              py: { xs: 1.4, sm: 2 },
+              display: 'flex',
+              flexDirection: 'column',
+              justifyContent: 'center',
+              gap: { xs: 0.5, sm: 0.8 },
+            }}
+          >
+            <Chip
+              label="E-SHOPY CUSTOMER STORE"
+              size="small"
+              sx={{
+                alignSelf: 'flex-start',
+                height: { xs: 19, sm: 22 },
+                fontSize: { xs: '0.6rem', sm: '0.68rem' },
+                fontWeight: 900,
+                letterSpacing: '0.4px',
+                bgcolor: '#EA580C',
+                color: '#FFFFFF',
+              }}
+            />
+            <Typography
+              sx={{
+                fontWeight: 900,
+                color: '#1F333B',
+                fontSize: { xs: '0.92rem', sm: '1.22rem', md: '1.35rem' },
+                lineHeight: 1.18,
+              }}
+            >
+              Your Shopping, Delivered!
+            </Typography>
+            <Typography
+              sx={{
+                color: '#7C2D12',
+                fontWeight: 700,
+                fontSize: { xs: '0.7rem', sm: '0.84rem' },
+                lineHeight: 1.3,
+                display: '-webkit-box',
+                WebkitLineClamp: 2,
+                WebkitBoxOrient: 'vertical',
+                overflow: 'hidden',
+              }}
+            >
+              Invite customers to shop on E-shopy &amp; earn order margin rewards
+            </Typography>
+          </Box>
+
+          {/* Right Square Image — Fits edge-to-edge with zero empty side bars */}
+          <Box
+            sx={{
+              width: { xs: 150, sm: 220, md: 280 },
+              height: '100%',
+              flexShrink: 0,
+              position: 'relative',
+              overflow: 'hidden',
+            }}
+          >
+            <Box
+              component="img"
+              src="/eshopy-B.jpeg"
+              alt="E-shopy Customer Banner"
+              sx={{
+                width: '100%',
+                height: '100%',
+                objectFit: 'cover',
+                objectPosition: 'center',
+                display: 'block',
+              }}
+            />
+            <Box
+              sx={{
+                position: 'absolute',
+                inset: 0,
+                background: 'linear-gradient(90deg, rgba(255, 237, 213, 0.45) 0%, transparent 28%)',
+                pointerEvents: 'none',
+              }}
+            />
+          </Box>
+        </Paper>
+
+        {/* Refer a Customer Container (Vibrant Multi-Stop Gradient) */}
+        <Paper
+          elevation={0}
+          onClick={() => handleOpenReferralQR('customer')}
+          sx={{
+            display: 'flex',
+            flexDirection: { xs: 'column', sm: 'row' },
+            alignItems: { xs: 'stretch', sm: 'center' },
+            justifyContent: 'space-between',
+            gap: { xs: 1.5, sm: 1.5 },
+            p: { xs: '14px 16px', sm: '14px 20px' },
+            borderRadius: '18px',
+            background: 'linear-gradient(135deg, #065F46 0%, #059669 35%, #0D9488 70%, #0284C7 100%)',
+            boxShadow: '0 10px 28px rgba(5, 150, 105, 0.32)',
+            border: '1px solid rgba(255, 255, 255, 0.22)',
+            color: '#FFFFFF',
+            position: 'relative',
+            overflow: 'hidden',
+            cursor: 'pointer',
+            transition: 'all 0.25s cubic-bezier(0.4, 0, 0.2, 1)',
+            '&:hover': {
+              transform: 'translateY(-2px)',
+              boxShadow: '0 12px 32px rgba(16, 185, 129, 0.38)'
+            },
+            '&:active': {
+              transform: 'scale(0.99)'
+            }
+          }}
+        >
+          {/* Ambient light */}
+          <Box sx={{
+            position: 'absolute', top: -30, right: -30,
+            width: 100, height: 100, borderRadius: '50%',
+            background: 'radial-gradient(circle, rgba(255, 255, 255, 0.25) 0%, transparent 70%)',
+            pointerEvents: 'none'
+          }} />
+
+          {/* Left: Icon + Title & Code */}
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: { xs: 1.2, sm: 1.5 }, minWidth: 0, flex: 1, zIndex: 1 }}>
+            <Box
+              sx={{
+                width: { xs: 38, sm: 44 },
+                height: { xs: 38, sm: 44 },
+                borderRadius: '13px',
+                bgcolor: 'rgba(255, 255, 255, 0.2)',
+                backdropFilter: 'blur(8px)',
+                border: '1px solid rgba(255, 255, 255, 0.3)',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                flexShrink: 0,
+                color: '#FFFFFF',
+                boxShadow: '0 4px 12px rgba(0,0,0,0.1)'
+              }}
+            >
+              <ShoppingCartIcon sx={{ fontSize: { xs: 22, sm: 25 } }} />
+            </Box>
+            <Box sx={{ minWidth: 0, flex: 1 }}>
+              <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.8, flexWrap: 'wrap' }}>
+                <Typography
+                  noWrap
+                  sx={{
+                    fontWeight: 900,
+                    fontSize: { xs: '0.92rem', sm: '1.05rem' },
+                    color: '#FFFFFF',
+                    lineHeight: 1.2,
+                  }}
+                >
+                  Refer a Customer
+                </Typography>
+                {referralCode && (
+                  <Chip
+                    label={`Code: ${referralCode}`}
+                    size="small"
+                    sx={{
+                      bgcolor: 'rgba(255, 255, 255, 0.2)',
+                      color: '#FFFFFF',
+                      fontWeight: 800,
+                      fontSize: '0.65rem',
+                      height: '19px',
+                      border: '1px solid rgba(255, 255, 255, 0.35)',
+                      flexShrink: 0
+                    }}
+                  />
+                )}
+              </Box>
+              <Typography
+                sx={{
+                  fontSize: { xs: '0.72rem', sm: '0.8rem' },
+                  color: '#D1FAE5',
+                  fontWeight: 600,
+                  mt: 0.2,
+                }}
+              >
+                Share customer referral link to shop on E-shopy &amp; earn rewards
+              </Typography>
+            </Box>
+          </Box>
+
+          {/* Right: QR, Copy & Share Buttons */}
+          <Box sx={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: { xs: 1, sm: 1 },
+            flexShrink: 0,
+            zIndex: 1,
+            width: { xs: '100%', sm: 'auto' },
+            justifyContent: { xs: 'space-between', sm: 'flex-end' }
+          }}>
+            <Button
+              onClick={(e) => {
+                e.stopPropagation();
+                handleOpenReferralQR('customer');
+              }}
+              startIcon={<QrCode2Icon sx={{ fontSize: '16px !important' }} />}
+              sx={{
+                flex: { xs: 1, sm: 'none' },
+                bgcolor: '#FFFFFF',
+                color: '#059669',
+                borderRadius: '11px',
+                fontWeight: 850,
+                fontSize: { xs: '0.78rem', sm: '0.85rem' },
+                textTransform: 'none',
+                px: { xs: 1.3, sm: 1.8 },
+                py: { xs: 0.7, sm: 0.75 },
+                boxShadow: '0 4px 14px rgba(0,0,0,0.18)',
+                '&:hover': {
+                  bgcolor: '#ECFDF5',
+                  transform: 'translateY(-1px)',
+                  boxShadow: '0 6px 18px rgba(0,0,0,0.22)'
+                },
+                transition: 'all 0.2s ease',
+                whiteSpace: 'nowrap'
+              }}
+            >
+              QR Code
+            </Button>
+            <Button
+              onClick={(e) => {
+                e.stopPropagation();
+                handleCopyCustomerReferralLink();
+              }}
+              startIcon={<ContentCopyIcon sx={{ fontSize: '15px !important' }} />}
+              sx={{
+                flex: { xs: 1, sm: 'none' },
+                bgcolor: '#FFFFFF',
+                color: '#059669',
+                borderRadius: '11px',
+                fontWeight: 850,
+                fontSize: { xs: '0.78rem', sm: '0.85rem' },
+                textTransform: 'none',
+                px: { xs: 1.3, sm: 1.8 },
+                py: { xs: 0.7, sm: 0.75 },
+                boxShadow: '0 4px 14px rgba(0,0,0,0.18)',
+                '&:hover': {
+                  bgcolor: '#ECFDF5',
+                  transform: 'translateY(-1px)',
+                  boxShadow: '0 6px 18px rgba(0,0,0,0.22)'
+                },
+                transition: 'all 0.2s ease',
+                whiteSpace: 'nowrap'
+              }}
+            >
+              Copy Link
+            </Button>
+            <IconButton
+              onClick={(e) => {
+                e.stopPropagation();
+                handleShareCustomerReferral();
+              }}
+              title="Share"
+              sx={{
+                bgcolor: 'rgba(255, 255, 255, 0.2)',
+                color: '#FFFFFF',
+                borderRadius: '11px',
+                width: { xs: 36, sm: 38 },
+                height: { xs: 36, sm: 38 },
+                border: '1px solid rgba(255, 255, 255, 0.35)',
+                '&:hover': {
+                  bgcolor: 'rgba(255, 255, 255, 0.32)',
+                  transform: 'scale(1.05)'
+                },
+                transition: 'all 0.2s ease',
+                flexShrink: 0
+              }}
+            >
+              <ShareIcon sx={{ fontSize: { xs: 18, sm: 19 } }} />
+            </IconButton>
+          </Box>
+        </Paper>
       </Box>
 
       {/* Re-Invest / Re-Topup Section - Commented out */}

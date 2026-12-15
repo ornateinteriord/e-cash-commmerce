@@ -8,8 +8,8 @@ import {
 import { useNavigate } from 'react-router-dom';
 import AccountBalanceWalletIcon from '@mui/icons-material/AccountBalanceWallet';
 import CheckCircleIcon from '@mui/icons-material/CheckCircle';
-import ArrowForwardIosIcon from '@mui/icons-material/ArrowForwardIos';
 import AutoGraphIcon from '@mui/icons-material/AutoGraph';
+import VisibilityOutlinedIcon from '@mui/icons-material/VisibilityOutlined';
 import UserContext from '../../../context/user/userContext';
 import { useGetWalletOverview } from '../../../api/Memeber';
 import { useGetMemberAddOns } from '../../../api/Packages';
@@ -120,7 +120,7 @@ const ProductsContainer: React.FC = () => {
             borderRadius: '14px',
             border: isPackageActive ? '1.5px solid rgba(5, 150, 105, 0.3)' : '1.5px solid #FED7AA',
             boxShadow: '0 2px 8px rgba(254, 128, 1, 0.06)',
-            width: { xs: '100%', sm: '190px' }
+            width: { xs: '100%', sm: isPackageActive ? '290px' : '190px' }
           }}>
             <Typography variant="caption" sx={{ color: isPackageActive ? '#059669' : '#7A5060', fontWeight: 700 }}>
               Vendor Pkg:
@@ -130,93 +130,132 @@ const ProductsContainer: React.FC = () => {
             </Typography>
           </Box>
 
-          {/* Select Button: ONLY SHOWN IF PACKAGE IS NOT ACTIVATED */}
-          {!isPackageActive ? (
-            <Button
-              variant="contained"
-              onClick={() => navigate('/user/packages')}
-              sx={{
-                background: 'linear-gradient(135deg, #FE8001 0%, #FFA033 100%)',
-                color: '#FFFFFF',
-                borderRadius: '12px',
-                fontWeight: 800,
-                fontSize: '0.84rem',
-                textTransform: 'none',
-                py: 0.75,
-                px: 2,
-                width: { xs: '100%', sm: '190px' },
-                boxShadow: '0 4px 12px rgba(254, 128, 1, 0.28)',
-                '&:hover': {
-                  background: 'linear-gradient(135deg, #E06F00 0%, #FE8001 100%)',
-                  transform: 'translateY(-1px)',
-                  boxShadow: '0 6px 16px rgba(254, 128, 1, 0.4)'
-                },
-                transition: 'all 0.2s ease'
-              }}
-            >
-              Select
-            </Button>
-          ) : (
-            <Button
-              variant="text"
-              size="small"
-              onClick={() => navigate(`/user/earnings/package-detail?package=${recentPackageAmount}`)}
-              endIcon={<ArrowForwardIosIcon sx={{ fontSize: '11px !important' }} />}
-              sx={{
-                color: '#FE8001',
-                fontWeight: 700,
-                fontSize: '0.74rem',
-                textTransform: 'none',
-                p: 0,
-                width: { xs: '100%', sm: '190px' },
-                justifyContent: { xs: 'center', sm: 'flex-end' },
-                '&:hover': { background: 'none', color: '#E06F00' }
-              }}
-            >
-              View Plan Details
-            </Button>
-          )}
-
-          {/* Income Overview Clickable Box */}
+          {/* Action Icons: Compact distinct-color icon tiles (responsive) */}
           <Box
-            role="button"
-            tabIndex={0}
-            onClick={() => setIncomeOverviewOpen(true)}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter' || e.key === ' ') {
-                e.preventDefault();
-                setIncomeOverviewOpen(true);
-              }
-            }}
             sx={{
-              display: 'inline-flex',
+              display: 'flex',
               alignItems: 'center',
-              justifyContent: 'space-between',
-              gap: 1,
-              bgcolor: '#FFF7ED',
-              px: 1.8,
-              py: 0.75,
-              borderRadius: '12px',
-              border: '1.5px solid #FED7AA',
-              width: { xs: '100%', sm: '190px' },
-              cursor: 'pointer',
-              boxShadow: '0 2px 8px rgba(254, 128, 1, 0.08)',
-              transition: 'all 0.2s ease',
-              '&:hover': {
-                bgcolor: '#FFEDD5',
-                borderColor: '#FE8001',
-                transform: 'translateY(-1px)',
-                boxShadow: '0 4px 12px rgba(254, 128, 1, 0.16)',
-              },
+              justifyContent: { xs: 'space-evenly', sm: 'flex-end' },
+              gap: { xs: 2, sm: 2.5 },
+              width: { xs: '100%', sm: '290px' },
+              pt: 0.4,
             }}
           >
-            <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.8 }}>
-              <AutoGraphIcon sx={{ fontSize: 16, color: '#EA580C' }} />
-              <Typography variant="caption" sx={{ color: '#9A3412', fontWeight: 800, fontSize: '0.76rem' }}>
+            {!isPackageActive ? (
+              <Button
+                variant="contained"
+                onClick={() => navigate('/user/packages')}
+                sx={{
+                  background: 'linear-gradient(135deg, #FE8001 0%, #FFA033 100%)',
+                  color: '#FFFFFF',
+                  borderRadius: '12px',
+                  fontWeight: 800,
+                  fontSize: '0.84rem',
+                  textTransform: 'none',
+                  py: 0.75,
+                  px: 2.5,
+                  flex: 1,
+                  boxShadow: '0 4px 12px rgba(254, 128, 1, 0.28)',
+                  '&:hover': {
+                    background: 'linear-gradient(135deg, #E06F00 0%, #FE8001 100%)',
+                    transform: 'translateY(-1px)',
+                    boxShadow: '0 6px 16px rgba(254, 128, 1, 0.4)'
+                  },
+                  transition: 'all 0.2s ease'
+                }}
+              >
+                Select
+              </Button>
+            ) : (
+              <Box
+                role="button"
+                tabIndex={0}
+                onClick={() => navigate(`/user/earnings/package-detail?package=${recentPackageAmount}`)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    navigate(`/user/earnings/package-detail?package=${recentPackageAmount}`);
+                  }
+                }}
+                sx={{
+                  display: 'flex',
+                  flexDirection: 'column',
+                  alignItems: 'center',
+                  gap: 0.45,
+                  cursor: 'pointer',
+                  '&:hover .icon-badge': {
+                    transform: 'translateY(-2px) scale(1.04)',
+                    boxShadow: '0 6px 14px rgba(67, 56, 202, 0.22)',
+                  },
+                }}
+              >
+                <Box
+                  className="icon-badge"
+                  sx={{
+                    width: { xs: 38, sm: 40 },
+                    height: { xs: 38, sm: 40 },
+                    borderRadius: '12px',
+                    background: 'linear-gradient(135deg, #EEF2FF 0%, #E0E7FF 100%)',
+                    border: '1.5px solid #C7D2FE',
+                    color: '#4338CA',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    transition: 'all 0.2s ease',
+                  }}
+                >
+                  <VisibilityOutlinedIcon sx={{ fontSize: 19 }} />
+                </Box>
+                <Typography variant="caption" noWrap sx={{ color: '#4338CA', fontWeight: 800, fontSize: '0.7rem', lineHeight: 1.1 }}>
+                  View Plan
+                </Typography>
+              </Box>
+            )}
+
+            {/* Income Overview Icon Tile (Emerald-Teal) */}
+            <Box
+              role="button"
+              tabIndex={0}
+              onClick={() => setIncomeOverviewOpen(true)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault();
+                  setIncomeOverviewOpen(true);
+                }
+              }}
+              sx={{
+                display: 'flex',
+                flexDirection: 'column',
+                alignItems: 'center',
+                gap: 0.45,
+                cursor: 'pointer',
+                '&:hover .icon-badge': {
+                  transform: 'translateY(-2px) scale(1.04)',
+                  boxShadow: '0 6px 14px rgba(124, 58, 237, 0.22)',
+                },
+              }}
+            >
+              <Box
+                className="icon-badge"
+                sx={{
+                  width: { xs: 38, sm: 40 },
+                  height: { xs: 38, sm: 40 },
+                  borderRadius: '12px',
+                  background: 'linear-gradient(135deg, #F5F3FF 0%, #EDE9FE 100%)',
+                  border: '1.5px solid #DDD6FE',
+                  color: '#7C3AED',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  transition: 'all 0.2s ease',
+                }}
+              >
+                <AutoGraphIcon sx={{ fontSize: 19 }} />
+              </Box>
+              <Typography variant="caption" noWrap sx={{ color: '#6D28D9', fontWeight: 800, fontSize: '0.7rem', lineHeight: 1.1 }}>
                 Income Overview
               </Typography>
             </Box>
-            <ArrowForwardIosIcon sx={{ fontSize: 11, color: '#EA580C' }} />
           </Box>
         </Box>
       </Box>
