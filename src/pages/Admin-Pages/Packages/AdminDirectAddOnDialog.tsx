@@ -40,12 +40,17 @@ const AdminDirectAddOnDialog: React.FC<AdminDirectAddOnDialogProps> = ({
 
   const [selectedMember, setSelectedMember] = useState<any>(initialVendor);
   const [selectedPkgAmount, setSelectedPkgAmount] = useState<string>('500000');
+  const [customAmount, setCustomAmount] = useState<string>('');
   const [confirmStep, setConfirmStep] = useState<boolean>(false);
+
+  const isCustomAmount = selectedPkgAmount === 'CUSTOM';
+  const effectiveAmount = isCustomAmount ? Number(customAmount) : Number(selectedPkgAmount);
 
   useEffect(() => {
     if (open) {
       setSelectedMember(initialVendor || null);
       setSelectedPkgAmount('500000');
+      setCustomAmount('');
       setConfirmStep(false);
     }
   }, [open, initialVendor]);
@@ -64,9 +69,9 @@ const AdminDirectAddOnDialog: React.FC<AdminDirectAddOnDialogProps> = ({
       toast.error('Please select a valid vendor');
       return;
     }
-    const amountNum = Number(selectedPkgAmount);
-    if (!amountNum) {
-      toast.error('Please select a package');
+    const amountNum = effectiveAmount;
+    if (!amountNum || isNaN(amountNum) || amountNum < 100) {
+      toast.error('Please enter a valid package amount (minimum ₹100)');
       return;
     }
 
@@ -80,6 +85,7 @@ const AdminDirectAddOnDialog: React.FC<AdminDirectAddOnDialogProps> = ({
         onSuccess: (res: any) => {
           if (res?.success) {
             queryClient.invalidateQueries({ queryKey: ['allMembers'] });
+            queryClient.invalidateQueries({ queryKey: ['member-addons'] });
             setConfirmStep(false);
             onClose();
           }
@@ -123,7 +129,7 @@ const AdminDirectAddOnDialog: React.FC<AdminDirectAddOnDialogProps> = ({
       <DialogContent sx={{ pt: 2.5 }}>
         {confirmStep ? (
           <Typography variant="body2" sx={{ color: '#334155', py: 1 }}>
-            Buy <strong>₹{Number(selectedPkgAmount || 0).toLocaleString('en-IN')}</strong> add-on package for{' '}
+            Buy <strong>₹{(effectiveAmount || 0).toLocaleString('en-IN')}</strong> add-on package for{' '}
             <strong>{selectedMember?.Name || selectedMember?.name || 'Vendor'}</strong> (Vendor ID:{' '}
             <strong>{selectedMember?.member_code || selectedMember?.Vendor_id || selectedMember?.Member_id}</strong>, Member ID:{' '}
             <strong>{selectedMember?.Member_id}</strong>)?
@@ -192,8 +198,32 @@ const AdminDirectAddOnDialog: React.FC<AdminDirectAddOnDialogProps> = ({
                     {pkg.title} — ₹{pkg.amount.toLocaleString('en-IN')}
                   </MenuItem>
                 ))}
+                <MenuItem value="CUSTOM" sx={{ fontWeight: 700, color: '#0a2558' }}>
+                  Custom Amount (Enter ₹)
+                </MenuItem>
               </Select>
             </FormControl>
+
+            {isCustomAmount && (
+              <TextField
+                fullWidth
+                size="small"
+                type="number"
+                label="Custom Package Amount (₹)"
+                placeholder="Enter amount (min ₹100)"
+                value={customAmount}
+                onChange={(e) => setCustomAmount(e.target.value)}
+                inputProps={{ min: 100 }}
+                error={customAmount !== '' && (!effectiveAmount || effectiveAmount < 100)}
+                helperText={
+                  customAmount !== '' && (!effectiveAmount || effectiveAmount < 100)
+                    ? 'Minimum add-on package amount is ₹100'
+                    : effectiveAmount >= 100
+                    ? `Daily Incentive (0.50%): ₹${(effectiveAmount * 0.005).toLocaleString('en-IN', { maximumFractionDigits: 2 })}/day × 400 days`
+                    : 'Enter any custom amount (minimum ₹100)'
+                }
+              />
+            )}
           </Box>
         )}
       </DialogContent>
@@ -221,7 +251,7 @@ const AdminDirectAddOnDialog: React.FC<AdminDirectAddOnDialogProps> = ({
             <Button
               variant="contained"
               startIcon={<AddShoppingCartIcon />}
-              disabled={isBuyingDirect || isMembersLoading || !selectedMember}
+              disabled={isBuyingDirect || isMembersLoading || !selectedMember || !effectiveAmount || isNaN(effectiveAmount) || effectiveAmount < 100}
               onClick={() => setConfirmStep(true)}
               sx={{ backgroundColor: '#0a2558', fontWeight: 700, textTransform: 'none' }}
             >

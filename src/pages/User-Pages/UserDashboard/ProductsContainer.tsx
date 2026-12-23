@@ -24,22 +24,16 @@ const ProductsContainer: React.FC = () => {
   const { data: walletOverview } = useGetWalletOverview(memberId);
   const { data: memberAddons } = useGetMemberAddOns(memberId);
 
-  // Most recent vendor package amount
-  const getMostRecentPackageAmount = (): number => {
-    if (Array.isArray(memberAddons) && memberAddons.length > 0) {
-      const sorted = [...memberAddons].sort((a: any, b: any) => {
-        const dateA = new Date(a.createdAt || a.roi_start_date || a.date || 0).getTime();
-        const dateB = new Date(b.createdAt || b.roi_start_date || b.date || 0).getTime();
-        return dateB - dateA;
-      });
-      const topAmount = Number(sorted[0]?.amount || sorted[0]?.requested_amount || 0);
-      if (topAmount > 0) return topAmount;
-    }
-    return Number(walletOverview?.primaryPackage ?? user?.package_value ?? 0);
-  };
-
-  const recentPackageAmount = getMostRecentPackageAmount();
-  const isPackageActive = recentPackageAmount > 0;
+  // Total vendor package amount (Primary + all Add-Ons), matching Admin side
+  const primaryAmount = Number(walletOverview?.primaryPackage ?? user?.package_value ?? 0);
+  const addonsTotalAmount = Array.isArray(memberAddons)
+    ? memberAddons.reduce((sum: number, a: any) => sum + Number(a?.amount || a?.requested_amount || 0), 0)
+    : Number(walletOverview?.addOnPackages ?? 0);
+  const totalPackageAmount = Math.max(
+    primaryAmount + addonsTotalAmount,
+    Number(walletOverview?.totalPackages ?? walletOverview?.totalInvested ?? 0)
+  );
+  const isPackageActive = totalPackageAmount > 0;
 
   return (
     <Box sx={{ mb: 3.5, width: '100%' }}>
@@ -126,7 +120,7 @@ const ProductsContainer: React.FC = () => {
               Vendor Pkg:
             </Typography>
             <Typography variant="body2" sx={{ color: isPackageActive ? '#059669' : '#FE8001', fontWeight: 900 }}>
-              ₹{recentPackageAmount.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+              ₹{totalPackageAmount.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
             </Typography>
           </Box>
 
@@ -170,11 +164,11 @@ const ProductsContainer: React.FC = () => {
               <Box
                 role="button"
                 tabIndex={0}
-                onClick={() => navigate(`/user/earnings/package-detail?package=${recentPackageAmount}`)}
+                onClick={() => navigate(`/user/earnings/package-detail?package=${totalPackageAmount}`)}
                 onKeyDown={(e) => {
                   if (e.key === 'Enter' || e.key === ' ') {
                     e.preventDefault();
-                    navigate(`/user/earnings/package-detail?package=${recentPackageAmount}`);
+                    navigate(`/user/earnings/package-detail?package=${totalPackageAmount}`);
                   }
                 }}
                 sx={{

@@ -624,12 +624,18 @@ export const openBondCertificate = async (data: BondData): Promise<void> => {
 
 // ─── Map E-Shopy Vendor Overview record into BMS BondData ────────────────────
 
-export const openVendorBondPrintWindow = async (vendor: any): Promise<void> => {
+export const openVendorBondPrintWindow = async (
+  vendor: any,
+  pkgOverride?: { amount?: number; packageId?: string; commencementDate?: string }
+): Promise<void> => {
   if (!vendor) return;
 
   const vendorId = String(vendor?.Member_id || vendor?.member_id || '').trim();
   const vendorCode = String(vendor?.member_code || vendorId || '-').trim();
-  const pkgAmount = Number(vendor?.package_value || vendor?.amount || 0);
+  const pkgAmount =
+    pkgOverride?.amount !== undefined
+      ? Number(pkgOverride.amount || 0)
+      : Number(vendor?.package_value || vendor?.amount || 0);
   const addressParts = [vendor?.address, vendor?.city, vendor?.state, vendor?.pincode]
     .map((p) => String(p || '').trim())
     .filter(Boolean);
@@ -640,8 +646,14 @@ export const openVendorBondPrintWindow = async (vendor: any): Promise<void> => {
     dob: vendor?.dob ? String(vendor.dob) : '',
     fatherName: String(vendor?.Father_name || vendor?.father_name || ''),
     address: addressParts.join(', '),
-    accountNo: String(vendor?.account_number || vendorId || vendorCode || '-'),
-    commencementDate: String(vendor?.roi_start_date || vendor?.Date_of_joining || vendor?.createdAt || new Date().toISOString()),
+    accountNo: String(pkgOverride?.packageId || vendor?.account_number || vendorId || vendorCode || '-'),
+    commencementDate: String(
+      pkgOverride?.commencementDate ||
+        vendor?.roi_start_date ||
+        vendor?.Date_of_joining ||
+        vendor?.createdAt ||
+        new Date().toISOString()
+    ),
     planTerm: 'FD / 365 days',
     planAmount: pkgAmount,
     interestRate: 9.0,

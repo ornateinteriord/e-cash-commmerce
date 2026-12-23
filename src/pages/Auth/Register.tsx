@@ -211,6 +211,10 @@ const Register = () => {
       // 2. Format phone number with +91 country code for Firebase
       const formattedPhone = `+91${cleanMobile}`;
 
+      if (!auth?.app?.options?.apiKey) {
+        throw new Error("Firebase configuration is missing. Restart the app or check VITE_FIREBASE_* environment variables.");
+      }
+
       // 3. Setup Recaptcha and trigger real Firebase SMS (with 25s timeout so it never hangs)
       const appVerifier = setupRecaptcha();
       const timeoutPromise = new Promise<never>((_, reject) =>
@@ -344,8 +348,10 @@ const Register = () => {
     setErrorMessage("");
 
     if (!formData.gender) return setGenderError(true);
-    if (!formData.Sponsor_code || formData.Sponsor_code.length < 3) return setErrorMessage("Valid sponsor code is required");
-    if (!formData.Sponsor_name) return setErrorMessage("Please enter a valid sponsor code");
+    if (!formData.Sponsor_code || formData.Sponsor_code.trim().length < 3) return setErrorMessage("Valid sponsor code is required");
+    if (!formData.Sponsor_name || !sponsorData?.name || sponsorError) {
+      return setErrorMessage(sponsorError || "Please enter a valid sponsor code");
+    }
     if (!formData.country) return setErrorMessage("Country is required");
     if (!formData.email.trim() || emailError) {
       return setErrorMessage(emailError || "Please enter a valid email address");

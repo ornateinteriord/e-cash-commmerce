@@ -274,6 +274,11 @@ const MemberModifyDialog: React.FC<ModifyDialogProps> = ({
     }
     setDobError('');
 
+    if (!isEditMode && (!formData.introducer?.trim() || !formData.introducer_name?.trim() || introducerError)) {
+      setIntroducerError(true);
+      return;
+    }
+
     // When updating, remove member_id from formData as it shouldn't be changed
     // The member_id comes from the URL parameter only
     if (isEditMode) {
@@ -526,6 +531,7 @@ const MemberModifyDialog: React.FC<ModifyDialogProps> = ({
             <Grid item xs={12} sm={6}>
               <TextField
                 fullWidth
+                required={!isEditMode}
                 label="Introducer Code"
                 name="introducer"
                 value={formData.introducer}
@@ -542,13 +548,17 @@ const MemberModifyDialog: React.FC<ModifyDialogProps> = ({
                     </InputAdornment>
                   ) : null,
                 }}
-                helperText={
-                  isEditMode
-                    ? "Introducer cannot be changed after vendor creation"
-                    : introducerError
-                      ? "Introducer ID not found in our records"
-                      : "Enter Agent or Vendor ID"
-                }
+                  helperText={
+                    isEditMode
+                      ? "Introducer cannot be changed after vendor creation"
+                      : introducerError
+                        ? (!formData.introducer?.trim()
+                          ? "Sponsor / Introducer ID is required to create a vendor"
+                          : !formData.introducer_name?.trim()
+                            ? "Please enter a valid Introducer ID and wait for lookup"
+                            : "Introducer ID not found in our records")
+                        : "Required: Enter Agent or Vendor ID"
+                  }
               />
             </Grid>
 

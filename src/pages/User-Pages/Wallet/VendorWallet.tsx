@@ -23,6 +23,7 @@ import { useNavigate } from 'react-router-dom';
 import { toast } from 'react-toastify';
 import TokenService from "../../../api/token/tokenService";
 import { useGetVendorWalletOverview, useVendorWalletWithdraw, useGetMemberDetails } from '../../../api/Memeber';
+import { useGetMemberAddOns } from '../../../api/Packages';
 import { getVendorWalletColumns, extractTransactionAmount } from '../../../utils/DataTableColumnsProvider';
 
 const VendorWallet: React.FC = () => {
@@ -31,6 +32,7 @@ const VendorWallet: React.FC = () => {
 
   const { data: vendorData, isLoading, refetch } = useGetVendorWalletOverview(memberId);
   const { data: memberDetails } = useGetMemberDetails(memberId);
+  const { data: memberAddOns = [] } = useGetMemberAddOns(memberId || undefined);
   const withdrawMutation = useVendorWalletWithdraw(memberId);
 
   const [amount, setAmount] = useState<string>("");
@@ -42,6 +44,11 @@ const VendorWallet: React.FC = () => {
   const transactions: any[] = vendorData?.transactions || [];
 
   const packageAmount = parseFloat(vendorData?.packageAmount || vendorData?.packagePurchased || "0");
+  const addOnsTotalFromApi = Array.isArray(memberAddOns)
+    ? memberAddOns.reduce((sum: number, a: any) => sum + Number(a?.amount || a?.requested_amount || 0), 0)
+    : 0;
+  const primaryPkgAmount = Number(memberDetails?.package_value || Math.max(0, packageAmount - addOnsTotalFromApi) || 0);
+  const addOnAmount = addOnsTotalFromApi > 0 ? addOnsTotalFromApi : Math.max(0, packageAmount - primaryPkgAmount);
   const totalDailyRoi = parseFloat(vendorData?.totalDailyRoi || "0");
   const totalWithdrawn = parseFloat(vendorData?.totalWithdrawn || vendorData?.totalWithdrawal || "0");
 
@@ -298,6 +305,11 @@ const VendorWallet: React.FC = () => {
                 NON-WITHDRAWABLE
               </Typography>
             </Box>
+            {addOnAmount > 0 && (
+              <Typography variant="caption" sx={{ color: '#64748B', fontWeight: 700, display: 'block', mb: 0.6 }}>
+                Primary: ₹{primaryPkgAmount.toLocaleString('en-IN')} + Add-On: ₹{addOnAmount.toLocaleString('en-IN')}
+              </Typography>
+            )}
             <TextField
               fullWidth
               value={`₹${packageAmount.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`}

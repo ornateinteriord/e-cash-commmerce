@@ -33,7 +33,7 @@ import ArrowForwardIcon from '@mui/icons-material/ArrowForward';
 import WorkspacePremiumIcon from '@mui/icons-material/WorkspacePremium';
 import AddShoppingCartIcon from '@mui/icons-material/AddShoppingCart';
 import DataTable, { TableColumn } from 'react-data-table-component';
-import { openVendorBondPrintWindow } from '../../../components/Bond/VendorBondCertificate';
+import VendorBondPackagesDialog from '../../../components/Bond/VendorBondPackagesDialog';
 import AdminDirectAddOnDialog from '../Packages/AdminDirectAddOnDialog';
 import {
   useGetAllMembersDetails,
@@ -41,6 +41,7 @@ import {
   useGetLevelRoiSchedules,
   useGetVendorUplines,
 } from '../../../api/Admin';
+import { useGetMemberAddOns } from '../../../api/Packages';
 import {
   DASHBOARD_CUTSOM_STYLE,
   extractTransactionAmount,
@@ -250,6 +251,19 @@ const VendorOverview: React.FC = () => {
   const { data: levelRoiSchedulesRaw = [], isLoading: isLevelRoiLoading } = useGetLevelRoiSchedules(
     queryVendorId || undefined
   );
+
+  // Fetch Add-On packages for this vendor
+  const { data: memberAddOns = [], isLoading: isAddOnsLoading } = useGetMemberAddOns(
+    queryVendorId || undefined
+  );
+  const [bondDialogOpen, setBondDialogOpen] = useState(false);
+
+  const primaryPkgAmount = Number(selectedVendor?.package_value || selectedVendor?.amount || 0);
+  const addOnsTotalAmount = useMemo(
+    () => (memberAddOns || []).reduce((sum: number, a: any) => sum + (Number(a?.amount) || 0), 0),
+    [memberAddOns]
+  );
+  const totalActivePkgAmount = primaryPkgAmount + addOnsTotalAmount;
 
   // Fallback local upline builder if API returns empty or while loading
   const resolvedUplines = useMemo(() => {
@@ -893,15 +907,20 @@ const VendorOverview: React.FC = () => {
                           Active Package
                         </Typography>
                         <Typography variant="h6" sx={{ fontWeight: 800, color: '#0a2558', fontSize: { xs: '1.05rem', sm: '1.25rem' } }}>
-                          ₹{Number(selectedVendor.package_value || selectedVendor.amount || 0).toLocaleString('en-IN')}
+                          ₹{totalActivePkgAmount.toLocaleString('en-IN')}
                         </Typography>
+                        {addOnsTotalAmount > 0 && (
+                          <Typography variant="caption" sx={{ color: '#64748b', fontWeight: 600, display: 'block', fontSize: '0.72rem' }}>
+                            Primary: ₹{primaryPkgAmount.toLocaleString('en-IN')} + Add-On: ₹{addOnsTotalAmount.toLocaleString('en-IN')}
+                          </Typography>
+                        )}
                       </Box>
                       <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.8 }}>
                         <Button
                           size="small"
                           variant="contained"
                           startIcon={<WorkspacePremiumIcon sx={{ fontSize: 16 }} />}
-                          onClick={() => openVendorBondPrintWindow(selectedVendor)}
+                          onClick={() => setBondDialogOpen(true)}
                           sx={{
                             background: 'linear-gradient(135deg, #FE8001 0%, #EA580C 100%)',
                             color: '#ffffff',
@@ -1659,6 +1678,13 @@ const VendorOverview: React.FC = () => {
         open={addOnDialogOpen}
         onClose={() => setAddOnDialogOpen(false)}
         initialVendor={selectedVendor}
+      />
+      <VendorBondPackagesDialog
+        open={bondDialogOpen}
+        onClose={() => setBondDialogOpen(false)}
+        vendor={selectedVendor}
+        addons={memberAddOns}
+        isLoading={isAddOnsLoading}
       />
     </Box>
   );
