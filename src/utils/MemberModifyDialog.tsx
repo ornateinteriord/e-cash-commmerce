@@ -218,24 +218,26 @@ const MemberModifyDialog: React.FC<ModifyDialogProps> = ({
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
 
+    if (name === 'contactno') {
+      const cleanContact = value.replace(/\D/g, '').slice(0, 10);
+      setFormData({ ...formData, contactno: cleanContact });
+      if (contactError && /^\d{10}$/.test(cleanContact)) setContactError('');
+      return;
+    }
+
+    if (name === 'introducer') {
+      const cleanIntroducer = value.replace(/\s+/g, '');
+      setFormData({ ...formData, introducer: cleanIntroducer, ...(!cleanIntroducer ? { introducer_name: '' } : {}) });
+      setIntroducerCode(cleanIntroducer);
+      setIntroducerError(false);
+      if (!cleanIntroducer) setShouldFetchIntroducer(false);
+      return;
+    }
+
     setFormData({
       ...formData,
       [name]: value,
     });
-
-    // If introducer code is changed, update the introducer code state
-    if (name === 'introducer') {
-      setIntroducerCode(value);
-      setIntroducerError(false); // Clear error when user types
-      // Clear introducer name and stop fetching if code is cleared
-      if (!value) {
-        setShouldFetchIntroducer(false);
-        setFormData(prev => ({
-          ...prev,
-          introducer_name: ''
-        }));
-      }
-    }
 
     if (name === 'dob' && dobError) {
       setDobError('');
@@ -260,10 +262,10 @@ const MemberModifyDialog: React.FC<ModifyDialogProps> = ({
   };
 
   const handleSave = () => {
-    // Validate contact number - must be exactly 10 digits
-    const contactRegex = /^[0-9]{10}/;
-    if (formData.contactno && !contactRegex.test(formData.contactno)) {
-      setContactError('Please enter a valid 10-digit mobile number');
+    // Validate contact number - must be exactly 10 digits with no spaces
+    const contactRegex = /^[0-9]{10}$/;
+    if (!formData.contactno || !contactRegex.test(formData.contactno)) {
+      setContactError('Mobile number must be exactly 10 digits with no spaces');
       return;
     }
     setContactError('');
@@ -686,10 +688,10 @@ const AgentModifyDialog: React.FC<{
   };
 
   const handleSave = () => {
-    // Validate contact number - must be exactly 10 digits
-    const contactRegex = /^[0-9]{10}/;
-    if (formData.contactno && !contactRegex.test(formData.contactno)) {
-      setContactError('Please enter a valid 10-digit mobile number');
+    // Validate contact number - must be exactly 10 digits with no spaces
+    const contactRegex = /^[0-9]{10}$/;
+    if (!formData.contactno || !contactRegex.test(formData.contactno)) {
+      setContactError('Mobile number must be exactly 10 digits with no spaces');
       return;
     }
     setContactError('');

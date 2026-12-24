@@ -333,6 +333,10 @@ const Register = () => {
       setFormData(prev => ({ ...prev, [name]: cleanValue }));
       return;
     }
+    if (name === "Sponsor_code") {
+      setFormData(prev => ({ ...prev, Sponsor_code: value.replace(/\s+/g, "") }));
+      return;
+    }
     setFormData(prev => ({ ...prev, [name]: value }));
   };
 
